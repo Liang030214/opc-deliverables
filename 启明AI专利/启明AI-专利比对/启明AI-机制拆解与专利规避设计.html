@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>启明AI · 机制拆解与专利比对 / 规避设计</title>
+<style>
+  :root{
+    --ink:#15181c; --muted:#5c6570; --faint:#8b929b;
+    --paper:#fbfaf7; --card:#ffffff; --line:#e4e1d8; --line-soft:#efede6;
+    --accent:#1f4e5f; --accent-soft:#e6eff1;
+    --plum:#6b3f6e; --plum-soft:#f3eaf3;
+    --rust:#a94f2a; --rust-soft:#f7ece6;
+    --high:#a8231b; --high-bg:#fbeae8;
+    --mid:#956000; --mid-bg:#fdf3e0;
+    --low:#2d6a41; --low-bg:#e9f3ec;
+    --none:#5d6672; --none-bg:#eef0f2;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(31,78,95,.25)}
+  a:hover{border-bottom-color:var(--accent)}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 28px}
+
+  .cover{background:#12171a;color:#f4f1e8;padding:62px 0 50px;position:relative;overflow:hidden}
+  .cover:after{content:"";position:absolute;right:-100px;top:-140px;width:440px;height:440px;border-radius:50%;
+    background:radial-gradient(circle,rgba(31,78,95,.7),transparent 65%)}
+  .cover .kicker{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:#9fb7bd;margin-bottom:18px}
+  .cover h1{font-family:"Noto Serif SC","Songti SC",Georgia,serif;font-size:38px;line-height:1.28;margin:0 0 18px;font-weight:600}
+  .cover .sub{font-size:15.5px;color:#c9c6bb;max-width:800px;margin:0 0 28px}
+  .meta{display:flex;flex-wrap:wrap;gap:10px 34px;font-size:12.5px;color:#a9a79c;border-top:1px solid rgba(255,255,255,.14);padding-top:18px}
+  .meta b{color:#f4f1e8;font-weight:500}
+  .stamp{display:inline-block;border:1px solid rgba(244,241,232,.35);border-radius:3px;padding:3px 9px;font-size:10.5px;letter-spacing:.14em}
+
+  .layout{display:grid;grid-template-columns:214px 1fr;gap:44px;padding:42px 0 80px}
+  nav.toc{position:sticky;top:24px;align-self:start;font-size:13px}
+  nav.toc .t{font-size:10.5px;letter-spacing:.2em;color:var(--faint);margin-bottom:12px}
+  nav.toc a{display:block;padding:6px 0 6px 12px;border-left:2px solid var(--line);color:var(--muted);border-bottom:0}
+  nav.toc a:hover{color:var(--accent);border-left-color:var(--accent)}
+  nav.toc a.sub{padding-left:26px;font-size:12.2px}
+  main{min-width:0}
+
+  section{margin-bottom:54px;scroll-margin-top:20px}
+  h2{font-family:"Noto Serif SC","Songti SC",Georgia,serif;font-size:26px;font-weight:600;margin:0 0 8px}
+  h2 .no{color:var(--rust);font-family:Georgia,serif;font-size:13.5px;letter-spacing:.12em;display:block;margin-bottom:6px;font-weight:400}
+  h3{font-size:17px;font-weight:600;margin:32px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  h4{font-size:14.5px;font-weight:600;margin:20px 0 8px;color:var(--accent)}
+  p{margin:0 0 12px}
+  .lead{font-size:15.8px;color:#333a41;line-height:1.85}
+  .small{font-size:12.5px;color:var(--muted)}
+  .note{background:#fff;border:1px solid var(--line);border-left:3px solid var(--accent);padding:14px 18px;margin:18px 0;font-size:13.5px;color:#3b434b}
+  .warn{border-left-color:var(--rust);background:var(--rust-soft)}
+  .warn strong{color:var(--rust)}
+  .plum{border-left-color:var(--plum);background:var(--plum-soft)}
+
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0 8px}
+  .metric{background:var(--card);border:1px solid var(--line);padding:16px 16px 14px}
+  .metric .n{font-family:Georgia,serif;font-size:30px;line-height:1;color:var(--accent)}
+  .metric .l{font-size:12px;color:var(--muted);margin-top:8px}
+
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line);background:var(--card);margin:14px 0}
+  table{border-collapse:collapse;width:100%;font-size:12.6px;line-height:1.62}
+  th{background:#f2f0ea;text-align:left;font-weight:600;padding:10px 11px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:11.4px;letter-spacing:.03em;color:#3a4048;position:sticky;top:0}
+  td{padding:9px 11px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+  tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:#fcfbf8}
+  .num{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.8px;white-space:nowrap;font-weight:600}
+  .id{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--rust);font-weight:600;white-space:nowrap}
+
+  .b{display:inline-block;font-size:10.4px;line-height:1.6;padding:1px 7px;border-radius:2px;white-space:nowrap;font-weight:600}
+  .b-high{color:var(--high);background:var(--high-bg)}
+  .b-mid{color:var(--mid);background:var(--mid-bg)}
+  .b-low{color:var(--low);background:var(--low-bg)}
+  .b-none{color:var(--none);background:var(--none-bg)}
+  .b-unk{color:#5b21b6;background:#ede9fe}
+  .b-a{color:#14532d;background:#dcfce7}
+  .b-b{color:#1e3a8a;background:#e0e7ff}
+  .b-c{color:#7c2d12;background:#ffedd5}
+
+  .card{background:var(--card);border:1px solid var(--line);margin:16px 0}
+  .card-h{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;padding:15px 19px;border-bottom:1px solid var(--line-soft)}
+  .card-h .t{font-weight:600;font-size:14.8px;line-height:1.45}
+  .card-b{padding:13px 19px 17px}
+  .kv{display:grid;grid-template-columns:82px 1fr;gap:4px 14px;font-size:12.8px;margin-bottom:10px}
+  .kv dt{color:var(--faint)}
+  .kv dd{margin:0}
+  .claim{background:#faf9f5;border:1px solid var(--line-soft);padding:11px 13px;font-size:12.7px;color:#333a41;margin:9px 0}
+  .claim b{color:var(--accent)}
+  .chart td:first-child{width:52px;text-align:center;color:var(--faint);font-family:Georgia,serif}
+  .yes{color:var(--low);font-weight:600}
+  .no{color:var(--high);font-weight:600}
+  .part{color:var(--mid);font-weight:600}
+
+  .proj{border:1px solid var(--line);background:var(--card);margin:16px 0}
+  .proj-h{padding:16px 19px;border-bottom:1px solid var(--line-soft);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+  .proj-h .n{font-family:"Noto Serif SC",Georgia,serif;font-size:18px;font-weight:600}
+  .proj-b{padding:6px 19px 16px}
+  .mech{padding:13px 0;border-bottom:1px dashed var(--line)}
+  .mech:last-child{border-bottom:0}
+  .mech-t{font-weight:600;font-size:13.8px;margin-bottom:5px}
+  .mech .row{display:grid;grid-template-columns:74px 1fr;gap:8px;font-size:12.8px;margin:5px 0}
+  .mech .row .l{color:var(--faint);font-size:11.8px}
+
+  ul,ol{margin:8px 0 14px;padding-left:22px}
+  li{margin:5px 0}
+  code{font-family:ui-monospace,Menlo,monospace;background:#f0eee8;padding:1px 5px;border-radius:2px;font-size:12.4px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .box{background:var(--card);border:1px solid var(--line);padding:15px 17px}
+  .box h4{margin-top:0}
+  .steps{counter-reset:s;list-style:none;padding:0}
+  .steps>li{counter-increment:s;position:relative;padding:0 0 16px 42px;border-left:1px solid var(--line);margin-left:14px}
+  .steps>li:before{content:counter(s);position:absolute;left:-14px;top:-2px;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif}
+  .steps>li:last-child{border-left-color:transparent}
+  .steps b{display:block;margin-bottom:4px}
+
+  footer{border-top:1px solid var(--line);padding:24px 0 48px;font-size:12px;color:var(--faint)}
+
+  @media(max-width:900px){
+    .layout{grid-template-columns:1fr;gap:22px}
+    nav.toc{position:static;display:none}
+    .metrics{grid-template-columns:1fr 1fr}
+    .two{grid-template-columns:1fr}
+    .cover h1{font-size:29px}
+  }
+  @media print{
+    .cover{background:#fff;color:#000;padding:22px 0}.cover:after{display:none}
+    nav.toc{display:none}.layout{display:block}body{font-size:10.5pt}
+    section{page-break-inside:avoid}a{color:#000;border:0}
+    th{position:static}
+  }
+</style>
+</head>
+<body>
+
+<header class="cover">
+  <div class="wrap">
+    <div class="kicker">Patent Mapping &amp; Design-Around · 启明AI</div>
+    <h1>启明AI：功能机制拆解<br>与专利比对 / 规避设计</h1>
+    <p class="sub">以《启明 AI：中文原生强人工智能项目自述——融合版 V5.0》为对象，逐条拆出可执行的功能机制，再与前份报告的 28 件 AI 软件专利逐要素比对。结论只回答一个问题：按现有自述，哪些机制真正落入了某条独立权利要求的全部技术特征；如果没有，缺的是哪一环，以及如何从流程、数据流、存储结构上把它设计掉。</p>
+    <div class="meta">
+      <span>比对基准日：<b>2026-12-04</b></span>
+      <span>自述版本：<b>融合版 V5.0（2026-04）</b></span>
+      <span>比对对象：<b>28 件中美欧专利/申请</b></span>
+      <span class="stamp">内部调研 · 非法律意见</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+<div class="layout">
+
+<nav class="toc">
+  <div class="t">CONTENTS</div>
+  <a href="#s0">结论速览</a>
+  <a href="#s1">01 读法与边界</a>
+  <a href="#s2">02 功能机制逐条拆解</a>
+  <a href="#s3">03 与 28 件专利的比对矩阵</a>
+  <a class="sub" href="#s3a">最需要关注的 5 组</a>
+  <a href="#s4">04 重点权利要求逐要素比对</a>
+  <a href="#s5">05 可落地规避设计</a>
+  <a class="sub" href="#s5a">母体-子员工编排</a>
+  <a class="sub" href="#s5b">沙箱与代码生成</a>
+  <a class="sub" href="#s5c">上下文与记忆</a>
+  <a class="sub" href="#s5d">任务迁移与多任务</a>
+  <a class="sub" href="#s5e">GUI 自动化缺口</a>
+  <a class="sub" href="#s5f">逐项处置清单</a>
+  <a href="#s6">06 未检索到 / 未覆盖</a>
+  <a href="#s7">07 结论与优先级</a>
+  <a href="#s8">附录：对照表与出处</a>
+</nav>
+
+<main>
+
+<!-- ================= 结论速览 ================= -->
+<section id="s0">
+  <h2><span class="no">EXECUTIVE SUMMARY</span>结论速览</h2>
+  <p class="lead">在<strong>已逐字核对权利要求 1 的 5 件 A 级专利</strong>中，启明AI 目前没有任何一项功能完整落入其权利要求；B/C 级专利只做主题级判断，不能下“不落入”的结论。最接近的是“母体-子数字员工”的多 Agent 编排，以及“数字员工沙盒 / 代码生成沙盒”，但两者都缺少对方权利要求里的核心限定。真正需要警惕的不是这 28 件，而是<strong>自述里大量存在、但这 28 件尚未覆盖的 GUI 自动化 / RPA / 具身智能专利</strong>。</p>
+
+  <div class="metrics">
+    <div class="metric"><div class="n">20</div><div class="l">拆出的功能机制</div></div>
+    <div class="metric"><div class="n">19</div><div class="l">进入本轮比对的机制</div></div>
+    <div class="metric"><div class="n">0</div><div class="l">A 级专利中完整落入的权利要求</div></div>
+    <div class="metric"><div class="n">3</div><div class="l">必须补充检索的空白区</div></div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>机制</th><th>最接近的专利</th><th>风险</th><th>一句话结论</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><b>母体-子数字员工编排</b><br><span class="small">任务过载→创建子员工→分发→汇总→回收</span></td>
+          <td><span class="num">US 12,536,406 B2</span>（Citibank）<br><span class="num">US 12,657,609 B1</span>（Hostinger）</td>
+          <td><span class="b b-mid">中</span></td>
+          <td>概念重叠最大；但缺少“LLM 子查询 + 参数化 Agent 匹配 + 路由矩阵”，也缺少“共享上下文 + 选择性重跑”。不构成字面落入。</td>
+        </tr>
+        <tr>
+          <td><b>数字员工独立沙盒 / 权限分级</b></td>
+          <td><span class="num">US 12,562,968 B2</span>（Airia）<br><span class="num">US 2026/0367886 A1</span>（OpenAI）</td>
+          <td><span class="b b-low">低</span> / <span class="b b-mid">中</span></td>
+          <td>自述只写“独立沙盒 + 权限”，没有 MCP/SSE，也没有“装依赖后断网”。若落地为容器 + 断网，风险升到中。</td>
+        </tr>
+        <tr>
+          <td><b>代码生成 + 沙盒编译 + 容器部署</b></td>
+          <td><span class="num">US 2026/0367886 A1</span>（OpenAI）<br><span class="num">US 12,670,045 B1</span>（Mistral）</td>
+          <td><span class="b b-low">低–中</span></td>
+          <td>缺“依赖获取后禁用网络接口”的时序，也缺“代码块批量工具调用 + 暂停重放”。保持现有描述即可。</td>
+        </tr>
+        <tr>
+          <td><b>双脑 / 家庭数据中枢 / 记忆摘要</b></td>
+          <td><span class="num">US 2026/0154317 A1</span>（Microsoft）<br><span class="num">US 12,430,124 B2</span>（JPMorgan）</td>
+          <td><span class="b b-low">低–中</span></td>
+          <td>“下脑按授权向上脑给摘要”是权限化检索，不是“自动删除上下文窗口中的旧内容”。</td>
+        </tr>
+        <tr>
+          <td><b>跨设备拟人化 GUI 操作 / 一次演示复现</b></td>
+          <td><b>本轮 28 件未覆盖</b></td>
+          <td><span class="b b-unk">未检索</span></td>
+          <td>这是自述里最有辨识度的功能，但属于 RPA / UI 自动化 / computer-use 专利区，必须单独补检，不能据本报告下结论。</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note warn">
+    <strong>先校准预期：</strong>“没有完整落入”不等于“没有风险”。FTO 的风险还来自：① 等同侵权；② 尚未公开的申请（18 个月延迟）；③ 本报告未覆盖的 RPA、机器人、智能家居、AR、医疗专利；④ 未来产品化时新增的容器化、断网、共享上下文等实现细节。任何一项都可能改变结论。
+  </div>
+</section>
+
+<!-- ================= 01 读法 ================= -->
+<section id="s1">
+  <h2><span class="no">01 / METHOD</span>读法与边界</h2>
+
+  <h3>读了什么</h3>
+  <ul>
+    <li>自述全文约 9,581 行、18.8 万字，覆盖四大层级：底层逻辑、基础功能、进阶功能、顶级功能。</li>
+    <li>本次重点精读与“AI 软件机制”相关的章节：1.1 三段式逻辑、1.5.4 精准扼杀、1.6.5 规则沙盒、2.4 代码与工作流、2.6 跨设备自动化与数字员工、2.8 具身云端调度、2.11 多任务、2.18 自主推理、2.20 家庭数据中枢、3.2.12–3.2.14 DNA/双脑/技能包。</li>
+    <li>其余章节（视觉创作、音乐、医疗、机器人硬件、AR 眼镜、导航、意念交互等）只做机制归类，不纳入本轮专利比对，原因见第 6 节。</li>
+  </ul>
+
+  <h3>怎么判“落入”</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th style="width:110px">判定</th><th>标准</th><th>本报告的处理</th></tr></thead>
+      <tbody>
+        <tr><td><span class="b b-high">落入</span></td><td>独立权利要求 1 的<strong>全部</strong>技术特征都能在启明AI 的实现中找到对应。</td><td>本次<strong>没有</strong>任何一项达到。</td></tr>
+        <tr><td><span class="b b-mid">部分重叠</span></td><td>具备部分要素，但至少缺一个必要技术特征；可能进入等同论讨论。</td><td>标注缺哪一环，并给出规避设计。</td></tr>
+        <tr><td><span class="b b-low">不落入</span></td><td>技术领域、处理对象或核心步骤明显不同。</td><td>说明差异点，不展开规避。</td></tr>
+        <tr><td><span class="b b-unk">未检索</span></td><td>本轮 28 件没有覆盖该机制，不能判断。</td><td>单列“补充检索清单”，不臆断安全。</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note">
+    <b>证据等级：</b><span class="b b-a">A</span> 读到权利要求 1 全文（USPTO Gazette / EPO 原文）；<span class="b b-b">B</span> 读到官方/半官方摘要与著录项；<span class="b b-c">C</span> 仅二手线索。A 级才做“逐要素”判断；B/C 级只做“主题层面”判断，并在表中注明。
+  </div>
+</section>
+
+<!-- ================= 02 机制拆解 ================= -->
+<section id="s2">
+  <h2><span class="no">02 / DECOMPOSITION</span>功能机制逐条拆解</h2>
+  <p class="lead">先把自述里的“能力”翻译成可实现的技术动作，再判断它属于哪一类专利。下表 20 条，前 15 条进入本轮比对，后 5 条明确不在本轮范围。</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th style="width:44px">#</th><th>机制</th><th>自述出处</th><th>技术动作（拆解）</th><th>本轮比对</th></tr></thead>
+      <tbody>
+        <tr><td>M01</td><td>三段式逻辑分析</td><td>1.1</td><td>回答前依次跑“需求分析→信息分析→选择分析”，BERT 意图/实体 + 知识图谱推理，再生成回答</td><td><span class="b b-low">是</span></td></tr>
+        <tr><td>M02</td><td>伦理宪章 / 伦理防火墙</td><td>1.2 / 1.6.6</td><td>只读四定律 + 规则预检 + 冲突检测 + 越界拦截</td><td><span class="b b-low">是</span></td></tr>
+        <tr><td>M03</td><td>用户规则 + 沙盒模拟 + 回滚</td><td>1.6</td><td>规则进优先级队列；生效前用虚拟时间沙盒模拟；日志 + 快照回滚</td><td><span class="b b-low">是</span></td></tr>
+        <tr><td>M04</td><td>信息可信度 / 溯源 / 广告识别</td><td>1.7</td><td>来源分级、权威性评分、溯源链、商业内容识别</td><td><span class="b b-low">是</span></td></tr>
+        <tr><td>M05</td><td>Agent 自主循环</td><td>项目概述</td><td>感知环境→推理/拆任务→调工具→看结果→迭代；成功案例入记忆库</td><td><span class="b b-low">是</span></td></tr>
+        <tr><td>M06</td><td>任务拆解 + 依赖图 + 工作流</td><td>2.4.3</td><td>LLM 把自然语言拆成步骤；图算法分析依赖；工作流引擎执行；重试/回滚/报警</td><td><span class="b b-low">是</span></td></tr>
+        <tr><td>M07</td><td>母体-子数字员工编排</td><td>2.6.6 §3.2</td><td>母体监控任务队列/负载阈值→识别可并行子任务→创建子员工→分发→汇总→回收/休眠</td><td><span class="b b-low">是</span></td></tr>
+        <tr><td>M08</td><td>数字员工沙盒 + 权限分级</td><td>2.6.6 §4</td><td>每个员工在独立沙盒运行；按员工配置可访问的应用/数据白名单</td><td><span class="b b-low">是</span></td></tr>
+        <tr><td>M09</td><td>跨设备拟人化 GUI 操作</td><td>2.6.3</td><td>目标检测+OCR 识别界面→LLM 决策→模拟点击/滑动/输入→图像对比确认</td><td><span class="b b-low">是</span></td></tr>
+        <tr><td>M10</td><td>观察学习 / 一次演示复现</td><td>2.6.4</td><td>捕获点击/输入事件序列→解析意图→强化学习泛化→界面变化后做元素特征匹配</td><td><span class="b b-low">是</span></td></tr>
+        <tr><td>M11</td><td>跨软件协同工作流</td><td>2.6.5</td><td>多应用操作串联；条件分支；异常处理；一句话触发</td><td><span class="b b-low">是</span></td></tr>
+        <tr><td>M12</td><td>全栈可视化应用构建</td><td>2.4.4</td><td>UI 生成→组件树；点选模块→自然语言修改；元模型驱动前后端/数据库同步；容器部署</td><td><span class="b b-low">是</span></td></tr>
+        <tr><td>M13</td><td>代码生成 + 沙盒编译 + 容器部署</td><td>2.4.1</td><td>LLM 生成代码→沙盒编译/测试/修复→容器化打包部署</td><td><span class="b b-low">是</span></td></tr>
+        <tr><td>M14</td><td>双脑 / 家庭数据中枢 / 记忆摘要</td><td>2.20 / 3.2.13 / 3.2.12</td><td>下脑加密存储 DNA/情感/记忆；上脑按授权取摘要；家庭存储盒两级本地存储</td><td><span class="b b-low">是</span></td></tr>
+        <tr><td>M15</td><td>本地-云端任务迁移</td><td>2.8.2</td><td>监控 CPU/内存/网络→RL 决策执行端→状态序列化→云端恢复</td><td><span class="b b-low">是</span></td></tr>
+        <tr><td>M16</td><td>多任务并行 / 焦点切换</td><td>2.11</td><td>任务容器虚拟化隔离；优先级队列；快照保存中间状态</td><td><span class="b b-low">是</span></td></tr>
+        <tr><td>M17</td><td>入侵检测行为分析</td><td>2.20</td><td>行为分析 + 硬件熔断；异常访问断电告警</td><td><span class="b b-low">是</span></td></tr>
+        <tr><td>M18</td><td>代码安全检测</td><td>2.4.1</td><td>生成代码时自动检测恶意代码并阻止输出</td><td><span class="b b-low">是</span></td></tr>
+        <tr><td>M19</td><td>自主推理 / 世界认知</td><td>2.18</td><td>时序预测+因果推断；元学习+强化学习；知识图谱+逻辑验证生成代码</td><td><span class="b b-low">是</span></td></tr>
+        <tr><td>M20</td><td>具身机器人 / 智能家居 / 生命维护 / AR / 意念</td><td>第 3 章、2.12、2.13、2.17</td><td>硬件结构、传感器、执行机构、医疗与脑机接口</td><td><span class="b b-none">否（未检索）</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note plum">
+    <b>拆解后的一个关键发现：</b>自述里出现频率最高、最具产品辨识度的“拟人化操作 / 一次演示学会 / 跨软件协同”，在 28 件 AI 软件专利里<strong>几乎没有对应项</strong>。这不是“安全”，而是“检索空白”。它们更可能落在 RPA（机器人流程自动化）、UI 自动化测试、computer-use agent 的专利簇里，必须另做一轮。
+  </div>
+</section>
+
+<!-- ================= 03 比对矩阵 ================= -->
+<section id="s3">
+  <h2><span class="no">03 / MAPPING</span>与 28 件专利的比对矩阵</h2>
+  <p class="lead">下表只对“本轮可判”的机制给结论。判断依据是独立权利要求 1 的要素，不是标题相似度。</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>机制</th><th>最接近专利 / 公开号</th><th>该专利保护的核心</th><th>启明AI 缺的关键要素</th><th>风险</th></tr></thead>
+      <tbody>
+        <tr><td><b>M01</b> 三段式逻辑</td><td>Toyota <span class="num">US 12,608,552 B2</span>；Palantir <span class="num">EP 4 530 883 A2</span></td><td>交互式提示链；LLM 决定状态机转移</td><td>三段是固定模板，不是交互澄清链；没有“LLM 输出决定下一状态”</td><td><span class="b b-low">低</span></td></tr>
+        <tr><td><b>M02</b> 伦理防火墙</td><td>本轮无直接对应</td><td>—</td><td>—</td><td><span class="b b-low">低</span></td></tr>
+        <tr><td><b>M03</b> 规则沙盒</td><td>本轮无直接对应</td><td>—</td><td>虚拟时间模拟属于通用测试手段</td><td><span class="b b-low">低</span></td></tr>
+        <tr><td><b>M04</b> 信息可信度</td><td>本轮无直接对应</td><td>—</td><td>—</td><td><span class="b b-low">低</span></td></tr>
+        <tr><td><b>M05</b> Agent 自主循环</td><td>Citibank <span class="num">US 12,536,406 B2</span></td><td>LLM 拆子查询 + 参数化选 Agent + 路由矩阵 + 聚合</td><td>没有“输出参数集 vs Agent 运行参数集”的比较；没有路由矩阵</td><td><span class="b b-low">低–中</span></td></tr>
+        <tr><td><b>M06</b> 任务拆解 + 依赖图</td><td>PollyEx <span class="num">US 12,620,026 B1</span>；Citibank</td><td>意图→固定工作流；子查询路由</td><td>启明是“LLM 拆步骤 + 图算法”，不是“意图分类→action handler”，也不是“子查询参数匹配”</td><td><span class="b b-low">低</span></td></tr>
+        <tr><td><b>M07</b> 母体-子员工编排</td><td>Citibank <span class="num">US 12,536,406 B2</span>；Hostinger <span class="num">US 12,657,609 B1</span></td><td>参数化 Agent 路由；共享上下文 + 全局约束 + 选择性重跑</td><td>缺路由矩阵、缺子查询参数集；子员工<strong>不共享上下文</strong>，也没有“只重跑受影响 Agent”</td><td><span class="b b-mid">中</span></td></tr>
+        <tr><td><b>M08</b> 员工沙盒</td><td>Airia <span class="num">US 12,562,968 B2</span>；OpenAI <span class="num">US 2026/0367886 A1</span></td><td>MCP/SSE + nano sandbox；容器 + 装依赖后断网</td><td>没有 MCP/SSE 桥接；没有“依赖获取后禁用网络接口”</td><td><span class="b b-low">低</span> / <span class="b b-mid">中</span></td></tr>
+        <tr><td><b>M09</b> 拟人化 GUI 操作</td><td><b>本轮无对应</b></td><td>RPA / UI 自动化 / computer-use 专利区</td><td>未检索，不能判断</td><td><span class="b b-unk">未检索</span></td></tr>
+        <tr><td><b>M10</b> 观察学习复现</td><td><b>本轮无对应</b></td><td>流程录制 / 回放 / 流程挖掘专利区</td><td>未检索，不能判断</td><td><span class="b b-unk">未检索</span></td></tr>
+        <tr><td><b>M11</b> 跨软件工作流</td><td>PollyEx <span class="num">US 12,620,026 B1</span></td><td>预定义任务/Agent/顺序，独立于 LLM</td><td>领域不同（抵押贷款聊天）；启明是通用工作流引擎</td><td><span class="b b-low">低</span></td></tr>
+        <tr><td><b>M12</b> 全栈可视化构建</td><td>SAP <span class="num">EP 4 679 257 A1</span>；JPMorgan <span class="num">US 12,430,124 B2</span></td><td>代码生成上下文供给；docstring 摘要压缩</td><td>启明是“元模型 + AST + 组件树”，未描述 docstring 摘要/上下文供给的具体机制</td><td><span class="b b-low">低–中</span></td></tr>
+        <tr><td><b>M13</b> 代码生成 + 沙盒</td><td>OpenAI <span class="num">US 2026/0367886 A1</span>；Mistral <span class="num">US 12,670,045 B1</span></td><td>容器断网时序；代码块工具调用 + 暂停重放</td><td>自述只写“沙盒编译 + 容器部署”，没有断网时序，也没有代码块批量调用/重放</td><td><span class="b b-low">低–中</span></td></tr>
+        <tr><td><b>M14</b> 双脑 / 记忆</td><td>Microsoft <span class="num">US 2026/0154317 A1</span>；AtomBeam <span class="num">US 12,387,050 B2</span>；JPMorgan <span class="num">US 12,430,124 B2</span></td><td>送模型前自动删旧上下文；thought 缓存 + 大小模型路由；代码 docstring 摘要</td><td>启明是“授权后向上脑给摘要 + 本地两级存储”，不是自动裁剪上下文，也不是缓存路由</td><td><span class="b b-low">低–中</span></td></tr>
+        <tr><td><b>M15</b> 本地-云端迁移</td><td>Citibank <span class="num">US 12,536,406 B2</span>；Mistral <span class="num">US 12,670,045 B1</span></td><td>按运行参数选 Agent；可恢复沙箱</td><td>启明按 CPU/内存/网络负载做端侧选择，没有 LLM 子查询/Agent 参数匹配，也没有代码块重放</td><td><span class="b b-low">低</span></td></tr>
+        <tr><td><b>M16</b> 多任务 / 焦点切换</td><td>本轮无直接对应</td><td>—</td><td>任务容器 + 优先级队列是通用 OS 机制</td><td><span class="b b-low">低</span></td></tr>
+        <tr><td><b>M17</b> 入侵检测行为分析</td><td>SonicWall <span class="num">US 12,639,438 B2</span>；FireEye <span class="num">US 11,108,809 B2</span>；Battelle <span class="num">US 12,265,615 B2</span></td><td>恶意软件内存取证；二进制 ANN 分类；二进制代码分析</td><td>启明分析的是“家庭存储盒异常访问行为”，对象不是二进制/恶意文件</td><td><span class="b b-low">低</span></td></tr>
+        <tr><td><b>M18</b> 代码安全检测</td><td>U.S. Bancorp <span class="num">US 12,602,308 B1</span>；CN 121560720 A</td><td>组织层级规则库 + 混合检索；LLM + 静态检查</td><td>启明只做“恶意代码检测并阻止”，不是“按组织层级规则审查代码变更”</td><td><span class="b b-low">低</span></td></tr>
+        <tr><td><b>M19</b> 自主推理</td><td>本轮无直接对应</td><td>—</td><td>时序预测 + 知识图谱属于通用方法</td><td><span class="b b-low">低</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 id="s3a">3.1 最需要关注的 5 组，以及为什么还不够</h3>
+
+  <div class="proj">
+    <div class="proj-h"><div class="n">① 母体-子员工 vs Citibank / Hostinger</div><div><span class="b b-mid">中</span></div></div>
+    <div class="proj-b">
+      <div class="mech">
+        <div class="mech-t">为什么像</div>
+        <div class="row"><span class="l">启明</span><span>母体监控任务队列 → 识别可并行/重复/独立子任务 → 自动生成子员工 → 赋予职责 → 分发任务 → 汇总结果 → 回收/休眠。这是标准的“多 Agent 编排”。</span></div>
+        <div class="row"><span class="l">Citibank</span><span>用 LLM 把 prompt 切成子查询，每个子查询带“用户类型/时间戳/输出模态/性能阈值/资源阈值”等参数，再与每个 Agent 的“可服务用户类型/时间范围/模态/性能/资源”比较，按路由矩阵选任务并执行，最后聚合。</span></div>
+        <div class="row"><span class="l">Hostinger</span><span>多 Agent 共享上下文 + 全局质量约束 + 约束传播 + 产物聚合 + 根据反馈只重跑受影响 Agent。</span></div>
+      </div>
+      <div class="mech">
+        <div class="mech-t">为什么还不够“落入”</div>
+        <div class="row"><span class="l">缺 1</span><span>启明没有“用 LLM 把 prompt 切成带参数集的子查询”，而是按任务队列/职责拆。</span></div>
+        <div class="row"><span class="l">缺 2</span><span>启明没有“Agent 运行参数集 + 路由矩阵”这种数据结构，也没有“逐子查询比较参数选 Agent”。</span></div>
+        <div class="row"><span class="l">缺 3</span><span>启明的子员工是<strong>独立沙盒、不共享上下文</strong>；Hostinger 的核心恰恰是“共享上下文 + 全局约束”。</span></div>
+        <div class="row"><span class="l">缺 4</span><span>启明没有“根据用户反馈识别受影响 Agent 并只重跑它们”。</span></div>
+      </div>
+      <div class="note">
+        <b>结论：</b>概念层面高度相似，字面层面缺 4 个核心要素，因此本轮判“中”，不判“高”。但如果未来把调度器改成“LLM 生成能力标签 + 参数匹配”，风险会迅速上升。
+      </div>
+    </div>
+  </div>
+
+  <div class="proj">
+    <div class="proj-h"><div class="n">② 数字员工沙盒 vs Airia / OpenAI</div><div><span class="b b-low">低</span> / <span class="b b-mid">中</span></div></div>
+    <div class="proj-b">
+      <div class="mech">
+        <div class="mech-t">为什么像</div>
+        <div class="row"><span class="l">启明</span><span>“数字员工在独立的沙盒环境中运行，无法越界访问未经授权的系统区域”，并按员工配置权限白名单。</span></div>
+        <div class="row"><span class="l">Airia</span><span>MCP Client 请求 → 判断 STDIO → SSE 桥接器按 HTTP 头中的定义实例化 nano sandbox → 校验资源/权限 → 执行 MCP Server → 校验命令与输出。</span></div>
+        <div class="row"><span class="l">OpenAI</span><span>容器启动 → 联网拉仓库/装依赖/构建 → <strong>依赖获取完成后禁用外部网络接口</strong> → AI 仅经内部接口工作。</span></div>
+      </div>
+      <div class="mech">
+        <div class="mech-t">为什么还不够</div>
+        <div class="row"><span class="l">缺 1</span><span>启明没有 MCP 协议、SSE 桥接、HTTP 头定义沙箱这些具体限定。</span></div>
+        <div class="row"><span class="l">缺 2</span><span>启明没有“先装依赖、再断网”的时序；它的离线模式是“检测到断网后自动进入”，不是“主动禁用网络接口”。</span></div>
+        <div class="row"><span class="l">缺 3</span><span>启明没有“把代码块中的多个工具调用暂停后重放”（Mistral）。</span></div>
+      </div>
+      <div class="note warn"><b>触发条件：</b>如果工程实现采用 Docker/K8s 容器，并在容器内 `npm install` / `pip install` 后执行 `network disable`，就会直接靠近 OpenAI 的申请（注意：是申请，尚未授权）。若再通过 MCP 代理工具，则靠近 Airia 的授权专利。</div>
+    </div>
+  </div>
+
+  <div class="proj">
+    <div class="proj-h"><div class="n">③ 代码生成 / 全栈构建 vs OpenAI / Mistral / SAP / JPMorgan</div><div><span class="b b-low">低–中</span></div></div>
+    <div class="proj-b">
+      <div class="mech">
+        <div class="mech-t">为什么像</div>
+        <div class="row"><span class="l">启明</span><span>LLM 生成代码 → 沙盒编译测试修复 → 容器化部署；全栈构建用“元模型 + 组件树 + AST 修改 + 前后端同步”。</span></div>
+        <div class="row"><span class="l">OpenAI</span><span>容器 + 仓库 + 依赖 + build target + 断网 + 变更摘要/命令日志。</span></div>
+        <div class="row"><span class="l">Mistral</span><span>LLM 输出代码块，封装多个工具调用，在无状态沙箱执行，遇客户端工具暂停并从头重放。</span></div>
+        <div class="row"><span class="l">SAP / JPMorgan</span><span>为代码生成供给上下文；用 docstring 生成摘要压缩代码库上下文。</span></div>
+      </div>
+      <div class="mech">
+        <div class="mech-t">为什么还不够</div>
+        <div class="row"><span class="l">缺 1</span><span>启明没有“依赖获取后禁用网络接口”的明确时序。</span></div>
+        <div class="row"><span class="l">缺 2</span><span>启明没有“代码块批量工具调用 + 暂停/重放”。</span></div>
+        <div class="row"><span class="l">缺 3</span><span>启明没有“docstring 摘要 + 按代码结构组织 + 摘要/原文二选一”。</span></div>
+      </div>
+      <div class="note"><b>结论：</b>本轮判“低–中”。但这是工程上最容易“无意中补齐缺失要素”的地方，建议在技术方案评审时把这三条列为“禁止实现清单”。</div>
+    </div>
+  </div>
+
+  <div class="proj">
+    <div class="proj-h"><div class="n">④ 双脑 / 记忆 vs Microsoft / AtomBeam</div><div><span class="b b-low">低–中</span></div></div>
+    <div class="proj-b">
+      <div class="mech">
+        <div class="mech-t">为什么像</div>
+        <div class="row"><span class="l">启明</span><span>下脑存 DNA/情感/记忆，上脑按授权获取摘要；家庭数据中枢两级本地存储；内容生成后自动归档。</span></div>
+        <div class="row"><span class="l">Microsoft</span><span>在送模型前自动删除上下文中不再相关的旧内容；上下文可视化。</span></div>
+        <div class="row"><span class="l">AtomBeam</span><span>路由器决定走大模型还是命中 thought cache；thought + prompt 再交小模型。</span></div>
+      </div>
+      <div class="mech">
+        <div class="mech-t">为什么还不够</div>
+        <div class="row"><span class="l">缺 1</span><span>启明不是“自动判断相关性并删除”，而是“有授权才给摘要”。触发逻辑相反。</span></div>
+        <div class="row"><span class="l">缺 2</span><span>启明没有“上下文可视化”。</span></div>
+        <div class="row"><span class="l">缺 3</span><span>启明没有“大/小模型两级路由 + 缓存命中”。</span></div>
+      </div>
+      <div class="note warn"><b>触发条件：</b>如果上脑为了省 token，自动裁剪会话历史、删除“不相关”记忆，或做“上下文窗口可视化”，就会靠近 Microsoft 的申请。保持“权限化检索”而不是“自动裁剪”，是关键。</div>
+    </div>
+  </div>
+
+  <div class="proj">
+    <div class="proj-h"><div class="n">⑤ 行为分析 vs SonicWall / FireEye / Battelle</div><div><span class="b b-low">低</span></div></div>
+    <div class="proj-b">
+      <div class="mech">
+        <div class="mech-t">为什么容易误判</div>
+        <div class="row"><span class="l">同名</span><span>启明 2.20 出现“行为分析 + 硬件熔断”，看起来像安全专利。</span></div>
+        <div class="row"><span class="l">实质</span><span>启明分析的是“家庭存储盒的异常访问行为”（谁在访问、是否越权），对象是访问日志；SonicWall/FireEye/Battelle 分析的是<strong>二进制/可执行文件/内存</strong>，做恶意软件判定。</span></div>
+      </div>
+      <div class="note"><b>结论：</b>技术对象不同，本轮判“低”。如果未来增加“对下载的 App 做二进制逆向/行为沙箱判定”，需要重新比对，并参考前份报告第 2.6 节。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 04 claim chart ================= -->
+<section id="s4">
+  <h2><span class="no">04 / CLAIM CHART</span>重点权利要求逐要素比对</h2>
+  <p class="lead">A 级专利按权利要求 1 全文逐要素比对；B 级专利只能按官方摘要拆要素，表内已明确标注“B 级”。两者不能混为一谈：A 级可以说“缺哪一要素”，B 级只能说“主题上是否接近”。</p>
+
+  <div class="card">
+    <div class="card-h"><div class="t">Citibank：LLM gateway router 多 Agent 编排</div><div class="id">US 12,536,406 B2</div></div>
+    <div class="card-b">
+      <div class="tbl-wrap">
+        <table class="chart">
+          <thead><tr><th>#</th><th>权利要求 1 要素</th><th>启明AI 对应</th><th>判定</th></tr></thead>
+          <tbody>
+            <tr><td>E1</td><td>接收带 prompt 的输出生成请求</td><td>用户自然语言指令 / 多模态输入</td><td><span class="yes">有</span></td></tr>
+            <tr><td>E2</td><td>每个 Agent 关联一个“路由矩阵”，定义可自主执行的任务集</td><td>数字员工有能力标签/技能包，但没有“路由矩阵”数据结构</td><td><span class="no">无</span></td></tr>
+            <tr><td>E3</td><td>任务可在软件应用集合上按条件集自主执行</td><td>数字员工调用浏览器/Excel/PPT 等应用</td><td><span class="yes">有</span></td></tr>
+            <tr><td>E4</td><td>用 LLM 把 prompt 切成多个子查询，每个子查询带输出参数集（用户类型、时间戳、模态、性能阈值、资源阈值）</td><td>用 LLM 拆子任务，但拆的是“任务步骤”，不是带这组参数的“子查询”</td><td><span class="no">无</span></td></tr>
+            <tr><td>E5</td><td>确定每个 Agent 的运行参数集（可服务用户类型、时间范围、模态、性能、资源）</td><td>有权限分级、技能范围，但没有这套参数化描述</td><td><span class="part">部分</span></td></tr>
+            <tr><td>E6</td><td>逐子查询比较“输出参数”与“Agent 运行参数”来选候选 Agent</td><td>母体按任务队列/职责/负载分配，不做参数比较</td><td><span class="no">无</span></td></tr>
+            <tr><td>E7</td><td>按路由矩阵与条件集选择任务</td><td>工作流引擎按 DAG 执行</td><td><span class="no">无</span></td></tr>
+            <tr><td>E8</td><td>用 LLM 聚合各 Agent 结果为整体响应</td><td>母体汇总子员工结果并交付</td><td><span class="yes">有</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note"><b>结论：</b>8 个要素中 3 个具备、1 个部分、4 个缺失；核心的 E4/E6/E7 全缺。<b>不构成字面落入。</b>风险点在于未来是否引入“LLM 生成参数化能力画像 + 自动匹配”。</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><div class="t">Hostinger：共享上下文的多 Agent 编排</div><div class="id">US 12,657,609 B1</div></div>
+    <div class="card-b">
+      <div class="tbl-wrap">
+        <table class="chart">
+          <thead><tr><th>#</th><th>权利要求 1 要素</th><th>启明AI 对应</th><th>判定</th></tr></thead>
+          <tbody>
+            <tr><td>E1</td><td>通过对话界面接收 campaign 需求（目标/受众/品牌偏好）</td><td>通用语音/文本指令，不是营销 campaign 结构</td><td><span class="no">无</span></td></tr>
+            <tr><td>E2</td><td>解析为结构化 campaign 对象</td><td>拆成任务计划，不是 campaign 对象</td><td><span class="no">无</span></td></tr>
+            <tr><td>E3</td><td>多个专用 Agent，各自执行指向 LLM 的结构化 prompt</td><td>数字员工是通用岗位型，不是内容生成专用 Agent</td><td><span class="part">部分</span></td></tr>
+            <tr><td>E4</td><td>在 Agent 之间维持共享上下文，并执行全局质量约束</td><td>子员工独立沙盒、不共享上下文</td><td><span class="no">无</span></td></tr>
+            <tr><td>E5</td><td>把约束传播给各 Agent</td><td>无</td><td><span class="no">无</span></td></tr>
+            <tr><td>E6</td><td>聚合各 Agent 的机器可读产物为演进中的对象</td><td>按任务汇总结果，不聚合成共享对象</td><td><span class="no">无</span></td></tr>
+            <tr><td>E7</td><td>生成并校验邮件模板（可读性/无障碍/品牌）</td><td>无</td><td><span class="no">无</span></td></tr>
+            <tr><td>E8</td><td>根据反馈识别受影响 Agent，只重跑它们</td><td>记录偏好，后续调整；不按 Agent 选择性重跑</td><td><span class="no">无</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note"><b>结论：</b>除“多 Agent”这一泛概念外，几乎无重合。<b>不落入。</b>但“共享上下文 + 全局约束 + 选择性重跑”是值得主动避开的三个词。</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><div class="t">OpenAI：隔离的自动软件开发工作区</div><div class="id">US 2026/0367886 A1（申请）</div></div>
+    <div class="card-b">
+      <div class="tbl-wrap">
+        <table class="chart">
+          <thead><tr><th>#</th><th>权利要求 1 要素（据公开摘录）</th><th>启明AI 对应</th><th>判定</th></tr></thead>
+          <tbody>
+            <tr><td>E1</td><td>启动容器，容器内有 AI 可访问的内部服务与外部网络接口</td><td>2.4.1 写“沙盒环境”“容器化部署”，未说明内外部接口</td><td><span class="part">部分</span></td></tr>
+            <tr><td>E2</td><td>联网状态下拉取仓库、安装依赖、构建 build target</td><td>代码生成后有编译/测试，但未描述仓库拉取与依赖安装时序</td><td><span class="part">部分</span></td></tr>
+            <tr><td>E3</td><td><b>依赖获取完成后，禁用外部网络接口</b></td><td>只有“断网自动进入离线模式”，不是主动禁用接口</td><td><span class="no">无</span></td></tr>
+            <tr><td>E4</td><td>此后 AI 仅通过内部接口（终端/文件编辑）工作</td><td>沙盒内编译测试</td><td><span class="part">部分</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note warn"><b>结论：</b>缺 E3 这个“时序核心”，不落入。但这是<b>申请</b>，不是授权专利；且它已经构成在先公开，未来可能调整权利要求。工程上不要把“装完依赖就断网”写成标准流程。</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><div class="t">Airia：MCP Server 的 nano sandbox 代理</div><div class="id">US 12,562,968 B2</div></div>
+    <div class="card-b">
+      <div class="tbl-wrap">
+        <table class="chart">
+          <thead><tr><th>#</th><th>权利要求 1 要素</th><th>启明AI 对应</th><th>判定</th></tr></thead>
+          <tbody>
+            <tr><td>E1</td><td>收到 AI Agent 所用 MCP Client 的请求</td><td>无 MCP 协议</td><td><span class="no">无</span></td></tr>
+            <tr><td>E2</td><td>判断目标 MCP Server 使用 STDIO 传输</td><td>无</td><td><span class="no">无</span></td></tr>
+            <tr><td>E3</td><td>SSE 桥接器按 HTTP 头中的定义实例化 nano sandbox</td><td>无 SSE 桥接；沙盒定义不在 HTTP 头</td><td><span class="no">无</span></td></tr>
+            <tr><td>E4</td><td>校验资源与权限符合安全规则</td><td>有权限白名单，但不是 MCP 资源定义</td><td><span class="part">部分</span></td></tr>
+            <tr><td>E5</td><td>在沙箱内执行 MCP Server，SSE 长连接回传</td><td>无</td><td><span class="no">无</span></td></tr>
+            <tr><td>E6</td><td>逐条校验命令与输出</td><td>有操作日志/权限检查</td><td><span class="part">部分</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note"><b>结论：</b>技术栈完全不同，<b>不落入</b>。只有未来接入 MCP 工具生态，才需要重新评估。</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><div class="t">JPMorgan：docstring 驱动的代码上下文压缩</div><div class="id">US 12,430,124 B2</div></div>
+    <div class="card-b">
+      <div class="tbl-wrap">
+        <table class="chart">
+          <thead><tr><th>#</th><th>权利要求/摘要要素（B 级）</th><th>启明AI 对应</th><th>判定</th></tr></thead>
+          <tbody>
+            <tr><td>E1</td><td>接收包含多个文件的代码库</td><td>2.4.4 全栈构建会处理代码文件</td><td><span class="yes">有</span></td></tr>
+            <tr><td>E2</td><td><b>识别文件中的 docstring</b></td><td>自述未描述 docstring 解析</td><td><span class="no">无</span></td></tr>
+            <tr><td>E3</td><td>用 LLM 生成摘要</td><td>自述未描述“为代码库生成摘要”</td><td><span class="no">无</span></td></tr>
+            <tr><td>E4</td><td>按代码库结构组织摘要</td><td>元模型/组件树，但不是 docstring 摘要组织</td><td><span class="part">部分</span></td></tr>
+            <tr><td>E5</td><td>决定下游传摘要还是原文</td><td>无</td><td><span class="no">无</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note"><b>结论：</b>缺 docstring 这一核心限定，<b>不落入</b>。但若为省 token 做“注释摘要”，就会靠近。</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><div class="t">Palantir：状态机约束的 LLM Agent</div><div class="id">EP 4 530 883 A2</div></div>
+    <div class="card-b">
+      <div class="tbl-wrap">
+        <table class="chart">
+          <thead><tr><th>#</th><th>权利要求/摘要要素（B 级）</th><th>启明AI 对应</th><th>判定</th></tr></thead>
+          <tbody>
+            <tr><td>E1</td><td>agent service 与 LLM 交互完成一次 run</td><td>Agent 自主循环</td><td><span class="yes">有</span></td></tr>
+            <tr><td>E2</td><td>向 LLM 提供对状态机的访问</td><td>在线/离线模式用状态机，但不交给 LLM</td><td><span class="part">部分</span></td></tr>
+            <tr><td>E3</td><td>用 LLM 执行初始状态</td><td>状态切换由系统检测网络触发</td><td><span class="no">无</span></td></tr>
+            <tr><td>E4</td><td><b>至少基于初始 LLM 输出确定下一状态</b></td><td>下一步由任务规划器/规则决定，不是 LLM 选状态</td><td><span class="no">无</span></td></tr>
+            <tr><td>E5</td><td>执行后续状态</td><td>有，但不是 LLM 选出来的</td><td><span class="part">部分</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note"><b>结论：</b>缺“LLM 决定状态转移”这一核心，<b>不落入</b>。这也是最值得保持的差异：让状态机由确定性代码控制，LLM 只在固定状态内做固定任务。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 05 规避设计 ================= -->
+<section id="s5">
+  <h2><span class="no">05 / DESIGN-AROUND</span>可落地规避设计</h2>
+  <p class="lead">规避不是改名字，而是让权利要求里的<strong>必要技术特征缺一环</strong>。以下每条都落到流程、数据流、存储结构三个层面，并给出“不要写成什么样”。</p>
+
+  <h3 id="s5a">5.1 母体-子数字员工编排（对应 M07）</h3>
+  <div class="two">
+    <div class="box">
+      <h4>流程层</h4>
+      <ul>
+        <li>触发条件写成“任务队列长度 / 预计等待时间超过阈值”，<b>不写“LLM 判断任务可并行/可独立”</b>。</li>
+        <li>子员工选择走<b>静态能力清单</b>（skill tag → 员工模板），不走“LLM 生成能力画像再匹配”。</li>
+        <li>子员工之间<b>不共享上下文</b>；每个子员工只收到一个封闭任务包。</li>
+        <li>结果按 <code>task_id</code> 汇总，不聚合成“演进中的共享对象”。</li>
+        <li>用户反馈只触发“整任务重跑”或“人工选择重跑”，<b>不做“识别受影响 Agent 并只重跑它们”</b>。</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>数据流 / 存储层</h4>
+      <ul>
+        <li>任务表：<code>{task_id, capability_tag, deadline, device, status}</code>；没有 <code>sub_query</code>、<code>output_param_set</code>、<code>agent_param_set</code>。</li>
+        <li>员工表：<code>{employee_id, skill_tags[], permission_manifest}</code>；没有 <code>routing_matrix</code>。</li>
+        <li>调度日志只存“队列阈值触发 + 模板选择 + 任务包哈希”，不存参数匹配分数。</li>
+        <li>禁止在代码里出现 <code>matchAgentByParams()</code>、<code>routeMatrix</code> 这类结构。</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note warn"><b>不要写成：</b>“母体用大模型分析任务语义，生成每个子任务的能力参数向量，再与每个数字员工的运行参数做匹配，按路由矩阵选择最优员工。” 这句话几乎就是 Citibank 权利要求 1 的中文翻译。</div>
+
+  <h3 id="s5b">5.2 沙箱、代码生成与部署（对应 M08 / M13）</h3>
+  <div class="two">
+    <div class="box">
+      <h4>流程层</h4>
+      <ul>
+        <li>沙箱采用 <b>OS 级隔离</b>（namespace + seccomp + AppArmor）或独立用户态进程，不引入 MCP/SSE 代理。</li>
+        <li>网络策略用<b>白名单代理</b>，全程不“先装依赖再禁用网卡”。</li>
+        <li>代码构建/测试在<b>沙箱外</b>的构建机执行；沙箱内只允许文件编辑与受限命令。</li>
+        <li>工具调用<b>逐条 RPC</b>，每条请求-响应独立；不做“代码块封装多个工具调用”。</li>
+        <li>任务中断后从<b>持久化检查点</b>恢复，不从代码块顶部重放。</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>数据流 / 存储层</h4>
+      <ul>
+        <li>沙箱定义存本地 <code>sandbox_profile.json</code>，字段只有 <code>fs_allow</code>、<code>net_allow</code>、<code>cpu/mem</code>；<b>不放在 HTTP 头里</b>。</li>
+        <li>工具调用日志：<code>{call_id, tool, args, result, parent_task}</code>，没有 <code>code_block_id</code> / <code>replay_stack</code>。</li>
+        <li>构建产物与源码分开存储；构建缓存不打进 AI 沙箱镜像。</li>
+        <li>禁止实现 <code>disableNetworkAfterInstall()</code> 这类顺序函数。</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note warn"><b>不要写成：</b>“容器启动后先联网拉取依赖并构建，依赖就绪后关闭外部网络接口，AI 再通过内部终端改代码。” 这正是 OpenAI 申请的核心时序。</div>
+
+  <h3 id="s5c">5.3 双脑、记忆与上下文（对应 M14）</h3>
+  <div class="two">
+    <div class="box">
+      <h4>流程层</h4>
+      <ul>
+        <li>上脑取用下脑数据必须带<b>授权令牌 + 明确请求</b>；不做“自动判断相关性并删除旧上下文”。</li>
+        <li>摘要只作为<b>检索结果</b>返回，不进入“上下文窗口裁剪”流程。</li>
+        <li>不做上下文可视化面板；不展示“模型当前看到了哪些历史”。</li>
+        <li>不做“大模型/小模型 + thought 缓存命中”的两级路由。</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>数据流 / 存储层</h4>
+      <ul>
+        <li>下脑加密分区存 <code>{memory_id, owner, sensitivity, summary_cipher}</code>；摘要读取需 <code>auth_token</code>。</li>
+        <li>上脑工作内存只存当前任务包，不存完整会话历史；没有 <code>context_scope</code> / <code>removed_segments</code> 字段。</li>
+        <li>家庭存储盒只做归档与版本，不做“上下文压缩比”统计。</li>
+        <li>禁止实现 <code>autoTrimContext()</code>、<code>visualizeContext()</code>。</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 id="s5d">5.4 本地-云端迁移与多任务（对应 M15 / M16）</h3>
+  <ul>
+    <li><b>流程：</b>本地优先 → 负载超过阈值 → 任务迁移云端；决策用固定策略表或轻量回归模型，<b>不用 LLM 拆子查询/匹配 Agent 参数</b>。</li>
+    <li><b>数据流：</b>迁移包只含 <code>{task_id, state_blob, resource_hint}</code>；没有“用户类型/时间戳/模态/性能阈值”这组参数集。</li>
+    <li><b>存储：</b>状态快照存对象存储，云端按 <code>task_id</code> 恢复；不存“Agent 路由矩阵”。</li>
+    <li><b>多任务：</b>用 cgroups + 优先级队列 + 快照；不引入“nano sandbox / SSE 长连接”这类具体结构。</li>
+  </ul>
+
+  <h3 id="s5e">5.5 GUI 自动化与观察学习（M09 / M10）——本轮最大空白</h3>
+  <p>这两项在 28 件里没有对应专利，所以<strong>不能给“安全”结论</strong>，只能给“补检 + 预防性设计”。</p>
+  <div class="two">
+    <div class="box">
+      <h4>先补检</h4>
+      <ul>
+        <li>分类号：<code>G06F 9/451</code>（用户界面执行）、<code>G06F 3/048</code>（交互）、<code>G06F 11/34</code>（监控记录）、<code>G06Q 10/06</code>（工作流）、<code>B25J 9/16</code>（机器人控制）。</li>
+        <li>关键词：GUI automation、robotic process automation、screen scraping、UI element recognition、demonstration learning、action replay、computer-use agent。</li>
+        <li>重点申请人：UiPath、Automation Anywhere、Blue Prism、Microsoft、Google、Amazon、Samsung。</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>预防性设计</h4>
+      <ul>
+        <li>存“<b>意图 + 元素语义特征 + 动作</b>”，不存“原始坐标序列”；复现时重新识别元素，而不是坐标回放。</li>
+        <li>每一步操作前做<b>人工确认或可中断</b>；支付/密码操作强制暂停。</li>
+        <li>不做“录制一次 → 永久自动回放”的产品表述；改成“演示一次 → 生成可编辑流程 → 用户确认后执行”。</li>
+        <li>跨软件流程用显式 DAG + 条件分支，不让 LLM 直接决定下一步点哪里。</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note"><b>为什么这很重要：</b>“看屏幕、找按钮、点击、学会、复现”是 RPA 领域十几年来的核心命题，专利密度可能高于本报告的 28 件。把这块当成“没有专利”是危险的。</div>
+
+  <h3 id="s5f">5.6 19 项机制逐项处置清单</h3>
+  <p class="small">“保持”不是什么都不做，而是把现有实现写成明确的技术特征，避免工程迭代时无意补齐别人的必要要素。</p>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>机制</th><th>处置</th><th>具体动作（流程 / 数据流 / 存储）</th></tr></thead>
+      <tbody>
+        <tr><td>M01 三段式逻辑</td><td><span class="b b-low">保持</span></td><td>固定三层模板 + 确定性调用；不引入“根据模型输出回到上一步澄清”的交互链</td></tr>
+        <tr><td>M02 伦理防火墙</td><td><span class="b b-low">保持</span></td><td>规则引擎 + 只读四定律；不包装成“LLM 自主伦理决策”</td></tr>
+        <tr><td>M03 规则沙盒</td><td><span class="b b-low">保持</span></td><td>虚拟时钟 + 日志 + 快照回滚；不加入 LLM 状态转移</td></tr>
+        <tr><td>M04 信息可信度</td><td><span class="b b-low">保持</span></td><td>来源分级表 + 溯源链；无需改动</td></tr>
+        <tr><td>M05 Agent 循环</td><td><span class="b b-low">微调</span></td><td>调度器只读 <code>capability_tag</code>；删除“生成能力参数向量再匹配”的设计草案</td></tr>
+        <tr><td>M06 任务拆解</td><td><span class="b b-low">保持</span></td><td>LLM 拆步骤 + 图算法；执行交给工作流引擎，不让 LLM 直接控制状态</td></tr>
+        <tr><td>M07 母体-子员工</td><td><span class="b b-mid">重构</span></td><td>队列阈值触发 + 静态能力清单 + 独立任务包 + 按 task_id 汇总；禁止路由矩阵与共享上下文</td></tr>
+        <tr><td>M08 员工沙盒</td><td><span class="b b-mid">重构</span></td><td>OS 级隔离（namespace/seccomp/AppArmor）+ 权限清单 + 网络白名单；禁止 MCP/SSE/nano sandbox 结构</td></tr>
+        <tr><td>M09 GUI 操作</td><td><span class="b b-unk">补检+改造</span></td><td>先做 RPA 专项 FTO；实现上存“意图 + 元素语义特征 + 动作”，每步可中断</td></tr>
+        <tr><td>M10 观察学习</td><td><span class="b b-unk">补检+改造</span></td><td>不做原始坐标回放；改为“演示→生成可编辑流程→用户确认→执行”</td></tr>
+        <tr><td>M11 跨软件工作流</td><td><span class="b b-low">保持</span></td><td>显式 DAG + 条件分支 + 重试/回滚；不套用“客户端 action router”</td></tr>
+        <tr><td>M12 全栈构建</td><td><span class="b b-low">微调</span></td><td>元模型 + AST + 组件树；禁止 docstring 摘要压缩、禁止“摘要/原文二选一”</td></tr>
+        <tr><td>M13 代码生成</td><td><span class="b b-low">微调</span></td><td>构建/测试放沙箱外；工具逐条 RPC；中断用检查点恢复，不从代码块顶部重放</td></tr>
+        <tr><td>M14 双脑/记忆</td><td><span class="b b-mid">重构</span></td><td>下脑摘要需 <code>auth_token</code> 检索；禁止自动裁剪上下文、上下文可视化、thought 缓存路由</td></tr>
+        <tr><td>M15 端云迁移</td><td><span class="b b-low">保持</span></td><td>固定策略表 + 状态快照；不引入 LLM 子查询/Agent 参数匹配</td></tr>
+        <tr><td>M16 多任务</td><td><span class="b b-low">保持</span></td><td>cgroups + 优先级队列 + 快照；无需改动</td></tr>
+        <tr><td>M17 行为分析</td><td><span class="b b-low">保持+澄清</span></td><td>技术文档明确“分析访问日志，不分析二进制/内存”，避免被归入恶意软件检测</td></tr>
+        <tr><td>M18 代码安全</td><td><span class="b b-low">保持</span></td><td>定位为“生成前恶意代码过滤器”，不做组织层级规则审查</td></tr>
+        <tr><td>M19 自主推理</td><td><span class="b b-low">保持</span></td><td>时序预测 + 知识图谱；无需改动</td></tr>
+        <tr><td>M20 具身/家居/医疗</td><td><span class="b b-unk">补检</span></td><td>单独做机器人、智能家居、AR、脑机接口 FTO，不能沿用本报告结论</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ================= 06 未检索 ================= -->
+<section id="s6">
+  <h2><span class="no">06 / GAPS</span>未检索到 / 未覆盖的部分</h2>
+
+  <div class="two">
+    <div class="box">
+      <h4>本轮 28 件里“没有对应专利”的启明机制</h4>
+      <ul>
+        <li>三段式逻辑分析（固定三层分析）</li>
+        <li>伦理宪章 / 四定律 / 精准扼杀</li>
+        <li>用户规则优先级 + 冲突检测 + 虚拟时间沙盒</li>
+        <li>信息可信度分级 / 溯源 / 广告识别</li>
+        <li>跨设备拟人化 GUI 操作</li>
+        <li>观察学习 / 一次演示复现</li>
+        <li>跨软件协同工作流（通用 DAG）</li>
+        <li>多任务并行 / 焦点切换</li>
+        <li>自主推理 / 世界认知</li>
+        <li>代码安全检测（仅“恶意代码拦截”）</li>
+      </ul>
+      <p class="small">“没有对应”只表示这 28 件没覆盖，不等于全球无专利。</p>
+    </div>
+    <div class="box">
+      <h4>本轮完全没检索的领域</h4>
+      <ul>
+        <li><b>RPA / UI 自动化 / computer-use agent</b>：与 2.6 整节高度相关</li>
+        <li><b>具身机器人 / 机械臂 / 人形机器人控制</b>：第 3.2 节</li>
+        <li><b>智能家居 / 物联网联动</b>：第 3.1 节</li>
+        <li><b>AR 隐形眼镜 / 脑机接口 / 意念交互</b>：2.12、2.17</li>
+        <li><b>医疗与生命维护</b>：3.3</li>
+        <li><b>多模态生成</b>：2.1–2.3（生图/视频/音乐）</li>
+        <li><b>未公开申请</b>：2025 下半年以后大量申请仍在 18 个月盲区</li>
+      </ul>
+      <p class="small">这些领域需要单独的 FTO，不应被本报告的“低风险”结论覆盖。</p>
+    </div>
+  </div>
+
+  <div class="note warn">
+    <b>特别说明：</b>自述里没有“二进制分析 / 逆向工程 / 恶意样本判定”功能，因此前份报告中的 Battelle、FireEye、SonicWall 三件在本项目上没有对应实施行为。唯一出现“行为分析”的地方是家庭数据中枢的异常访问检测，分析对象是访问日志，不是二进制。这个区别必须在技术文档里写清楚，避免未来被误归类。
+  </div>
+</section>
+
+<!-- ================= 07 结论 ================= -->
+<section id="s7">
+  <h2><span class="no">07 / RECOMMENDATIONS</span>结论与优先级</h2>
+
+  <div class="two">
+    <div class="box">
+      <h4>现在就可以定的三件事</h4>
+      <ol>
+        <li><b>把“母体-子员工”的调度写成“队列阈值 + 静态能力清单 + 人工确认”</b>，并在架构文档里明确“子员工之间不共享上下文”。</li>
+        <li><b>把“沙箱”写成 OS 级隔离 + 网络白名单</b>，禁止“装依赖后断网”“代码块批量工具调用 + 重放”两种实现。</li>
+        <li><b>把“记忆”写成授权检索</b>，禁止自动上下文裁剪、上下文可视化、thought 缓存路由。</li>
+      </ol>
+    </div>
+    <div class="box">
+      <h4>下一步必须补的三件事</h4>
+      <ol>
+        <li><b>RPA / GUI 自动化专项 FTO</b>：这是目前最大的未知风险，优先级高于继续深挖 28 件。</li>
+        <li><b>对 OpenAI 申请做持续监视</b>：它是申请，权利要求可能变化；一旦授权，代码沙箱的实现要重新评审。</li>
+        <li><b>对中国 CN 多 Agent 编排/代码审查申请做季度扫描</b>：CN 123011372 A 这类“研发流程多 Agent 编排”与启明的母体-子员工最接近，但权利要求未知。</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>一句话总结：</b>在已逐字核对权利要求 1 的 5 件 A 级专利中，启明AI 没有完整落入任何一条；B/C 级只做主题级判断，不能据此认定安全。真正的风险不在“多 Agent”这个概念，而在工程落地时是否补齐了别人权利要求里的那几个具体限定——<strong>参数化路由矩阵、共享上下文、装依赖后断网、代码块重放、自动上下文裁剪</strong>。把这五个词从架构里拿掉，本轮清单内的 A 级风险基本可控；但 GUI 自动化和具身智能的专利账，还没算。
+  </div>
+</section>
+
+<!-- ================= 08 附录 ================= -->
+<section id="s8">
+  <h2><span class="no">APPENDIX</span>附录：对照表与出处</h2>
+
+  <h3>A. 自述章节索引</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>机制</th><th>自述章节</th><th>关键原文要点</th></tr></thead>
+      <tbody>
+        <tr><td>三段式逻辑</td><td>1.1</td><td>需求分析 → 信息分析 → 选择分析 → 输出生成；BERT 意图/实体 + 知识图谱</td></tr>
+        <tr><td>规则沙盒</td><td>1.6.5</td><td>虚拟时间模拟、执行日志、版本回滚、临时禁用</td></tr>
+        <tr><td>代码生成</td><td>2.4.1</td><td>LLM 微调生成代码；沙盒环境自动测试修复；容器化打包部署</td></tr>
+        <tr><td>工作流编排</td><td>2.4.3</td><td>LLM 拆步骤；图算法做依赖分析；工作流引擎执行；重试/回滚/报警</td></tr>
+        <tr><td>全栈构建</td><td>2.4.4</td><td>UI 生成 → 组件树；模块级自然语言修改；元模型驱动前后端同步；Docker + K8s</td></tr>
+        <tr><td>拟人化操作</td><td>2.6.3</td><td>YOLO + OCR 识别 UI；LLM 决策；模拟点击/滑动/输入；图像对比确认</td></tr>
+        <tr><td>观察学习</td><td>2.6.4</td><td>事件序列捕获；意图解析；强化学习泛化；元素特征匹配</td></tr>
+        <tr><td>数字员工</td><td>2.6.6</td><td>母体按负载阈值创建子员工；任务分发/汇总/回收；独立沙盒 + 权限分级</td></tr>
+        <tr><td>云端调度</td><td>2.8.2</td><td>CPU/内存/网络监控；RL 决策执行端；状态序列化；云端恢复</td></tr>
+        <tr><td>多任务</td><td>2.11</td><td>任务容器虚拟化；优先级队列；快照保存中间状态</td></tr>
+        <tr><td>家庭数据中枢</td><td>2.20</td><td>存储盒 + 下脑两级本地存储；AES-256；行为分析 + 硬件熔断</td></tr>
+        <tr><td>DNA / 双脑</td><td>3.2.12–3.2.13</td><td>DNA 随机生成 + 用户自定义；下脑存 DNA/情感/记忆；上脑按授权取摘要</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>B. 本轮引用的 28 件专利（完整清单见前份报告）</h3>
+  <p class="small">A 级（权利要求 1 已逐字核对）：US 12,536,406 B2、US 12,657,609 B1、US 12,620,026 B1、US 12,602,308 B1、US 12,562,968 B2。B 级：US 12,670,045 B1、US 2026/0367886 A1、US 12,430,124 B2、US 12,387,050 B2、US 2026/0154317 A1、US 12,645,723 B1、US 12,608,552 B2、EP 4 530 883 A2、EP 4 679 257 A1、CN 120493700 A、CN 121560720 A、CN 122111815 A、US 12,265,615 B2、US 11,108,809 B2、US 12,639,438 B2。C 级：CN 119473306 A、CN 123011372 A、CN 122113104 A、US 2024/0311272 A1、US 2026/0236586 A1、CN 122114463 A、CN 122309842 A、EP 3 588 346 A1。</p>
+
+  <h3>C. 复核边界</h3>
+  <p class="small">本报告基于《启明AI》自述文本与公开专利文本做“文本—权利要求”比对，不构成法律意见。所有“落入/不落入”均为初判；正式结论需由专利律师结合产品代码、部署架构、目标市场做 claim chart，并核查法律状态、同族、转让与无效历史。自述中未写明实现细节的部分（如沙箱具体技术、上下文组装方式），本报告按“未描述”处理，不推定其存在。</p>
+</section>
+
+</main>
+</div>
+</div>
+
+<footer>
+  <div class="wrap">
+    启明AI · 机制拆解与专利比对 / 规避设计 · 比对基准日 2026-12-04 · 内部资料，请勿外传
+  </div>
+</footer>
+
+</body>
+</html>

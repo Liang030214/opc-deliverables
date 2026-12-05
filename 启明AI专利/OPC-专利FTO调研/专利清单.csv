@@ -1,0 +1,29 @@
+﻿序号,公开号,名称,权利人/申请人,核实等级,核对链接
+1,"US 12,536,406 B2",LLM gateway router 多 Agent 编排,Citibank,A,https://patentsgazette.uspto.gov/week04/OG/html/1542-4/US12536406-20260127.html
+2,"US 12,657,609 B1",Guided multi-agent orchestration,Hostinger,A,https://patentsgazette.uspto.gov/week24/OG/html/1547-3/US12657609-20260616.html
+3,"US 12,620,026 B1",Intent-driven multi-agent framework,PollyEx,A,https://patentsgazette.uspto.gov/week18/OG/html/1546-1/US12620026-20260505.html
+4,"US 12,602,308 B1",LLM-assisted hierarchical code review,U.S. Bancorp,A,https://patentsgazette.uspto.gov/week15/OG/html/1545-2/US12602308-20260414.html
+5,"US 12,562,968 B2",MCP server nano sandbox,Airia,A,https://patentsgazette.uspto.gov/week08/OG/html/1543-4/US12562968-20260224.html
+6,"US 12,670,045 B1",Code implemented tool calls,Mistral AI,B,https://eureka.patsnap.com/patent/US12670045B1
+7,US 2026/0367886 A1,Isolation of automated software development,OpenAI OpCo,B,https://patentlyze.com/patent/openai-ai-coder-sealed-off-internet/
+8,"US 12,430,124 B2",Reducing context length in codebase,JPMorgan Chase,B,https://eureka.patsnap.com/patent/US12430124B2
+9,"US 12,387,050 B2",Multi-stage LLM with unlimited context,AtomBeam,B,https://patents.justia.com/patent/12387050
+10,US 2026/0154317 A1,Prompt context control / auto scoping,Microsoft,B,https://patentlyze.com/patent/microsoft-ai-prompt-context-control-explained/
+11,"US 12,645,723 B1",Automated prompt optimization,Microsoft,B,https://eureka.patsnap.com/patent/US12645723B1
+12,"US 12,608,552 B2",Prompt chaining system,Toyota Research Institute,B,https://patents.justia.com/patent/12608552
+13,EP 4 530 883 A2,State machine backed LLM agents,Palantir,B,https://data.epo.org/publication-server/rest/v1.2/publication-dates/2025-04-02/patents/EP4530883NWA2/document.pdf
+14,EP 4 679 257 A1,Context provisioning for code generation,SAP SE,B,https://data.epo.org/publication-server/rest/v1.2/publication-dates/2026-01-14/patents/EP4679257NWA1/document.pdf
+15,CN 120493700 A,基于 LLM 的多智能体控制系统,中科院计算所,B,http://epub.cnipa.gov.cn/patent/CN120493700A
+16,CN 121560720 A,LLM + 静态检查的代码规范审查,成都索贝数码,B,https://mnews.tianyancha.com/ll_o6nob6y97m.html
+17,CN 122111815 A,多智能体协同推理代码审查,苏州企业（待核全称）,B,https://eureka.patsnap.com/patent/CN122111815A
+18,CN 119473306 A,LLM 辅助代码审查,待核,C,https://www.aitntnews.com/aiPatentDetail.html?application_code=CN202411704830
+19,CN 123011372 A,多 Agent 协同编排,中金财富证券,C,https://finance.sina.com.cn/stock/aigc/zl/2026-11-03/doc-inixmhha9988056.shtml.md
+20,"US 12,265,615 B2",Systems and methods for binary code analysis,Battelle Energy Alliance,B,https://www.osti.gov/biblio/3016140
+21,"US 11,108,809 B2",Binary code malware classification (ANN),FireEye,B,https://patents.justia.com/patent/11108809
+22,"US 12,639,438 B2",Just-in-time memory analysis,SonicWall,B,https://eureka.patsnap.com/patent/US12639438B2
+23,CN 122113104 A,多维代码分析 + 流量行为恶意检测,待核,C,https://eureka.patsnap.com/patent/CN122113104A
+24,US 2024/0311272 A1,Test checking of PR changes using LLM,待核,C,https://patents.justia.com/patent/20240311272
+25,US 2026/0236586 A1,AI agents that review hardware code,Microsoft,C,https://patentlyze.com/patent/microsoft-ai-agents-review-hardware-code/
+26,CN 122114463 A,任务规划执行方法、装置、电子设备及存储介质,待核,C,https://eureka.patsnap.com/patent/CN122114463A
+27,CN 122309842 A,基于任务分解偏差评估的浏览 Agent 查询规划,待核,C,https://eureka.patsnap.com/patent/CN122309842A
+28,EP 3 588 346 A1,Detection of malicious files resisting analysis in isolated environment,待核,C,https://data.epo.org/publication-server/rest/v1.0/publication-dates/20200101/patents/EP3588346NWA1/document.pdf

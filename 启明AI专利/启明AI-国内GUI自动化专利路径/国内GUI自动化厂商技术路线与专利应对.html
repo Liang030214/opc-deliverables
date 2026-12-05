@@ -1,0 +1,122 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>国内 GUI 自动化厂商：技术路线与专利应对</title><style>
+:root{--ink:#15181c;--muted:#5c6570;--faint:#8b929b;--paper:#fbfaf7;--card:#fff;--line:#e4e1d8;--line-soft:#efede6;--accent:#1f4e5f;--plum:#6b3f6e;--rust:#a94f2a;--high:#a8231b;--high-bg:#fbeae8;--mid:#956000;--mid-bg:#fdf3e0;--low:#2d6a41;--low-bg:#e9f3ec;--none:#5d6672;--none-bg:#eef0f2}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(31,78,95,.25)}a:hover{border-bottom-color:var(--accent)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 28px}
+.cover{background:#12171a;color:#f4f1e8;padding:62px 0 50px;position:relative;overflow:hidden}
+.cover:after{content:"";position:absolute;right:-100px;top:-140px;width:440px;height:440px;border-radius:50%;background:radial-gradient(circle,rgba(31,78,95,.7),transparent 65%)}
+.cover .kicker{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:#9fb7bd;margin-bottom:18px}
+.cover h1{font-family:"Noto Serif SC","Songti SC",Georgia,serif;font-size:37px;line-height:1.28;margin:0 0 18px;font-weight:600}
+.cover .sub{font-size:15.5px;color:#c9c6bb;max-width:840px;margin:0 0 28px}
+.meta{display:flex;flex-wrap:wrap;gap:10px 34px;font-size:12.5px;color:#a9a79c;border-top:1px solid rgba(255,255,255,.14);padding-top:18px}
+.meta b{color:#f4f1e8;font-weight:500}.stamp{display:inline-block;border:1px solid rgba(244,241,232,.35);border-radius:3px;padding:3px 9px;font-size:10.5px;letter-spacing:.14em}
+.layout{display:grid;grid-template-columns:220px 1fr;gap:44px;padding:42px 0 80px}
+nav.toc{position:sticky;top:24px;align-self:start;font-size:13px}
+nav.toc .t{font-size:10.5px;letter-spacing:.2em;color:var(--faint);margin-bottom:12px}
+nav.toc a{display:block;padding:6px 0 6px 12px;border-left:2px solid var(--line);color:var(--muted);border-bottom:0}
+nav.toc a:hover{color:var(--accent);border-left-color:var(--accent)}
+main{min-width:0}section{margin-bottom:54px;scroll-margin-top:20px}
+h2{font-family:"Noto Serif SC","Songti SC",Georgia,serif;font-size:26px;font-weight:600;margin:0 0 8px}
+h2 .no{color:var(--rust);font-family:Georgia,serif;font-size:13.5px;letter-spacing:.12em;display:block;margin-bottom:6px;font-weight:400}
+h3{font-size:17px;font-weight:600;margin:32px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+h4{font-size:14.5px;font-weight:600;margin:20px 0 8px;color:var(--accent)}
+p{margin:0 0 12px}.lead{font-size:15.8px;color:#333a41;line-height:1.85}
+.small{font-size:12.5px;color:var(--muted)}
+.note{background:#fff;border:1px solid var(--line);border-left:3px solid var(--accent);padding:14px 18px;margin:18px 0;font-size:13.5px;color:#3b434b}
+.warn{border-left-color:var(--rust);background:#f7ece6}.warn strong{color:var(--rust)}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0 8px}
+.metric{background:var(--card);border:1px solid var(--line);padding:16px}
+.metric .n{font-family:Georgia,serif;font-size:30px;line-height:1;color:var(--accent)}
+.metric .l{font-size:12px;color:var(--muted);margin-top:8px}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);background:var(--card);margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:12.4px;line-height:1.6}
+th{background:#f2f0ea;text-align:left;font-weight:600;padding:10px 11px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:11.2px;color:#3a4048;position:sticky;top:0}
+td{padding:9px 11px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+tr:last-child td{border-bottom:0}tbody tr:hover{background:#fcfbf8}
+.id{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--rust);font-weight:600;white-space:nowrap}
+.num{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;white-space:nowrap;font-weight:600}
+.b{display:inline-block;font-size:10.4px;line-height:1.6;padding:1px 7px;border-radius:2px;white-space:nowrap;font-weight:600}
+.b-high{color:var(--high);background:var(--high-bg)}.b-mid{color:var(--mid);background:var(--mid-bg)}.b-low{color:var(--low);background:var(--low-bg)}
+.b-a{color:#14532d;background:#dcfce7}.b-b{color:#1e3a8a;background:#e0e7ff}.b-c{color:#7c2d12;background:#ffedd5}
+.card{background:var(--card);border:1px solid var(--line);margin:16px 0;padding:15px 19px}
+.card .t{font-weight:600;font-size:15px;margin-bottom:6px}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps>li{counter-increment:s;position:relative;padding:0 0 16px 42px;border-left:1px solid var(--line);margin-left:14px}
+.steps>li:before{content:counter(s);position:absolute;left:-14px;top:-2px;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif}
+.steps>li:last-child{border-left-color:transparent}.steps b{display:block;margin-bottom:4px}
+footer{border-top:1px solid var(--line);padding:24px 0 48px;font-size:12px;color:var(--faint)}
+@media(max-width:900px){.layout{grid-template-columns:1fr;gap:22px}nav.toc{display:none}.metrics{grid-template-columns:1fr 1fr}.cover h1{font-size:28px}}
+@media print{.cover{background:#fff;color:#000;padding:22px 0}.cover:after{display:none}nav.toc{display:none}.layout{display:block}body{font-size:10.5pt}section{page-break-inside:avoid}a{color:#000;border:0}th{position:static}}
+</style></head><body><header class="cover"><div class="wrap">
+<div class="kicker">China GUI-Agent Landscape · Technology &amp; Patents</div>
+<h1>国内 GUI 自动化厂商<br>是怎么处理专利的？</h1>
+<p class="sub">智谱 AutoGLM、字节 UI-TARS、阿里 GUI-Owl、影刀、实在智能、来也、百度等玩家，技术路线并不相同：有的“只看截图、直接吐坐标”，有的“读无障碍树/元素树、视觉兜底”，还有的做混合。专利上也不是“没有问题”，而是把风险拆到了三个层面：地域、路线、自有专利池。本报告逐项核对公开号，并回答 Adept/Anthropic 与 Google 的专利在中国到底有没有效力。</p>
+<div class="meta"><span>核查基准日：<b>2026-12-04</b></span><span>覆盖厂商：<b>8 类</b></span><span>可核实中国专利：<b>6 件</b></span><span class="stamp">内部调研 · 非法律意见</span></div>
+</div></header><div class="wrap"><div class="layout"><nav class="toc"><div class="t">CONTENTS</div><a href="#s0">结论速览</a><a href="#s1">01 技术路线对照</a><a href="#s2">02 国内专利布局</a><a href="#s3">03 国外专利在中国的效力</a><a href="#s4">04 为什么看起来“没事”</a><a href="#s5">05 风险矩阵</a><a href="#s6">06 对启明的建议</a><a href="#s7">07 核实与来源</a></nav><main><section id="s0"><h2><span class="no">EXECUTIVE SUMMARY</span>结论速览</h2>
+<p class="lead">国内厂商不是“把专利问题解决了”，而是<strong>三个因素叠加</strong>：第一，美国专利在中国境内不生效；第二，技术路线分叉，很多产品走的是无障碍/元素树，而不是美国专利里写的“客户端规范→服务端中间表示”或“标注截图＋VLM”；第三，国内厂商自己也在大量申请，形成防御性专利池。</p>
+<div class="metrics">
+<div class="metric"><div class="n">3</div><div class="l">条主要技术路线：纯视觉 / 元素接口 / 混合</div></div>
+<div class="metric"><div class="n">6</div><div class="l">本轮可核实公开号的中国专利</div></div>
+<div class="metric"><div class="n">0</div><div class="l">US 12,430,150 与 WO 2026/122860 的中国同族</div></div>
+<div class="metric"><div class="n">高</div><div class="l">出海美国的风险等级</div></div>
+</div>
+<div class="note warn"><strong>先给结论。</strong>就 <strong>US 12,430,150 B1</strong> 与 <strong>WO 2026/122860 A1</strong> 而言，本轮<strong>没有查到中国同族或中国国家阶段公开</strong>。美国专利只在美国有效；PCT 指定中国也不等于在中国授权。因此，国内厂商在中国境内实施类似“看屏幕—点按钮”的能力，<strong>不需要就这两件专利向 Adept/Anthropic 或 Google 付许可费</strong>。但这不等于“没有专利风险”：国内已有智谱、实在、影刀、来也等授权专利；出海美国时，美国专利仍然可以主张。</div>
+<div class="note"><strong>核实等级：</strong><span class="b b-a">A</span> 公开号＋申请人＋摘要/权利要求已核；<span class="b b-b">B</span> 公开号或名称已核，权利要求未读全；<span class="b b-c">C</span> 仅二手/行业线索，不能作法律依据。</div>
+</section><section id="s1"><h2><span class="no">TECH ROUTES</span>01 技术路线对照</h2><p class="lead">同样是“AI 操作软件”，底层差别很大。判断专利风险，先看它到底“看什么、怎么定位、怎么执行”。</p><div class="tbl-wrap"><table><thead><tr><th>厂商 / 产品</th><th>路线</th><th>感知输入</th><th>定位方式</th><th>执行通道</th><th>核实</th></tr></thead><tbody><tr><td><b>智谱 · AutoGLM / GLM-PC</b><div class="small">CN 119342136 B</div></td><td>混合（专利文本）／纯视觉（开源版）</td><td>ADB 截图；页面 XML</td><td>页面 XML 压缩补全＋截图输入 Agent，输出操作类型与位置</td><td>Android AccessibilityService（专利文本）；ADB（开源版）</td><td><span class="b b-a">A</span></td></tr><tr><td><b>字节 · UI-TARS / UI-TARS-desktop</b><div class="small">未检索到直接对应的授权专利</div></td><td>纯视觉</td><td>仅屏幕截图</td><td>端到端 VLM 直接输出坐标与动作</td><td>ADB / 桌面鼠标键盘</td><td><span class="b b-c">C</span></td></tr><tr><td><b>阿里 · Mobile-Agent v3 / GUI-Owl</b><div class="small">CN 123055682 A（多智能体通信）；CN 121352013 A（GUI 标注数据，申请人待核）</div></td><td>纯视觉</td><td>屏幕截图＋自然语言指令</td><td>GUI-Owl 端到端解析界面、推理、生成坐标</td><td>跨平台动作接口</td><td><span class="b b-b">B</span></td></tr><tr><td><b>影刀 RPA（杭州分叉智能）</b><div class="small">CN 120045377 B（RPA 元素锚点自动修复）</div></td><td>混合，偏元素接口</td><td>DOM/UI 元素树；截图</td><td>元素捕获＋AI 辅助定位（图像＋语义描述）；锚点修复</td><td>浏览器/桌面 UI 自动化接口</td><td><span class="b b-a">A</span></td></tr><tr><td><b>实在智能 · 实在 Agent / ISSUT</b><div class="small">CN 121981161 B（GUI 多模态大模型训练）；ZL 202110944521.2（融合拾取）</div></td><td>混合</td><td>屏幕截图＋控件/自绘表格特征</td><td>ISSUT 屏幕语义理解＋多源特征融合拾取</td><td>RPA 执行引擎（点击/输入/拖拽）</td><td><span class="b b-a">A</span></td></tr><tr><td><b>来也科技 · UiBot / Automation Creator</b><div class="small">授权名称：结合 RPA、AI、LLM 实现 AI Agent 的窗口元素抓取方法（公开号待核）</div></td><td>混合，偏元素接口</td><td>界面元素、图像、窗口</td><td>“查找目标”支持元素/图像/窗口三种；AI/LLM 窗口元素抓取</td><td>RPA 执行引擎</td><td><span class="b b-b">B</span></td></tr><tr><td><b>百度 · GUI 智能体 / 文心智能体</b><div class="small">CN 122615119 A</div></td><td>训练数据与轨迹层</td><td>GUI 轨迹（计划序列、步骤序列、界面序列）</td><td>轨迹重组：找共同中间状态，拼前半段＋后半段计划</td><td>未在专利中限定</td><td><span class="b b-a">A</span></td></tr><tr><td><b>手机厂商（华为/荣耀/小米/vivo/OPPO）</b><div class="small">未逐一核对具体公开号</div></td><td>系统级接口，混合</td><td>系统无障碍树＋截图</td><td>系统级 UI 自动化/无障碍节点定位</td><td>AccessibilityService / 系统自动化框架</td><td><span class="b b-c">C</span></td></tr></tbody></table></div><div class="note"><strong>一句话区分：</strong>纯视觉路线（AutoGLM 开源版、UI-TARS、GUI-Owl）是“截图进、坐标出”；元素路线（影刀、来也）是“先抓控件/元素，再操作”；混合路线（智谱专利文本、实在、手机厂商）是“元素树/无障碍树＋截图＋模型”，视觉只做兜底。三条路线对应的专利权利要求完全不同。</div>
+</section><section id="s2"><h2><span class="no">CN PATENT LANDSCAPE</span>02 国内专利布局</h2><p class="lead">本轮能回到公开页核对的，主要是下面几件。它们说明一件事：国内厂商不是没有专利，而是把专利压在了“元素修复、训练方法、轨迹数据、混合控制”这些更细的点上。</p><div class="tbl-wrap"><table><thead><tr><th>公开号</th><th>名称</th><th>权利人</th><th>状态</th><th>要点</th><th>核实</th></tr></thead><tbody><tr><td class="num"><a href="https://m.tianyancha.com/zhuanli/799883d734be0af6301f5a1e754c6407" target="_blank" rel="noopener">CN 119342136 B</a></td><td>基于大模型智能体的安卓手机智能操控方法和系统</td><td>北京智谱华章科技股份有限公司</td><td>授权 2025-07-15</td><td>页面 XML 压缩补全＋截图→Agent 输出操作类型和位置→AccessibilityService 执行</td><td><span class="b b-a">A</span></td></tr><tr><td class="num"><a href="https://zhuanli.tianyancha.com/691bd070fa83ab7d2d8674d7809dc107" target="_blank" rel="noopener">CN 121981161 B</a></td><td>面向 GUI 流程自动化代理的多模态大模型训练方法及系统</td><td>浙江实在智能科技有限公司</td><td>授权 2026-08-25</td><td>SFT 坐标预测＋GRPO 多维混合奖励（格式/逻辑/动作/几何）</td><td><span class="b b-a">A</span></td></tr><tr><td class="num"><a href="https://developer.aliyun.com/article/1730764" target="_blank" rel="noopener">ZL 202110944521.2</a></td><td>一种 RPA 元素智能融合拾取的方法与系统</td><td>实在智能（据阿里云开发者社区）</td><td>授权（据二手来源）</td><td>多源特征置信融合的元素拾取</td><td><span class="b b-c">C</span></td></tr><tr><td class="num"><a href="https://m.qcc.com/zhuanliDetail/0886856aeda5c27a9145c610bba38967.html" target="_blank" rel="noopener">CN 120045377 B</a></td><td>一种基于锚点的 RPA 元素锚点自动修复方法</td><td>杭州分叉智能科技有限公司（影刀）</td><td>授权 2025-07-11</td><td>目标检测＋图像特征匹配候选元素；结合向量/脱离向量修复</td><td><span class="b b-a">A</span></td></tr><tr><td class="num"><a href="https://www.qixin.com/ability/1b325d29-f769-4a3e-8622-77611887988d?section=copyright" target="_blank" rel="noopener">公开号待核</a></td><td>结合 RPA、AI、LLM 实现 AI Agent 的窗口元素抓取方法及相关产品</td><td>北京来也网络科技有限公司</td><td>授权 2026-10-27（据启信宝）</td><td>窗口元素抓取＋AI/LLM</td><td><span class="b b-b">B</span></td></tr><tr><td class="num"><a href="https://zhuanli.tianyancha.com/a3a2f1ea295560d8e5f113e84b604c1f" target="_blank" rel="noopener">CN 122615119 A</a></td><td>GUI 智能体的轨迹数据处理方法、装置、电子设备、介质</td><td>北京百度网讯科技有限公司</td><td>申请公布 2026-08-21</td><td>两条轨迹找共同中间状态→重组计划序列→重组轨迹</td><td><span class="b b-a">A</span></td></tr><tr><td class="num"><a href="https://mnews.tianyancha.com/ll_tw35qw9okc.html" target="_blank" rel="noopener">CN 123055682 A</a></td><td>智能体通信交互方法、电子设备及计算机可读存储介质</td><td>阿里巴巴（中国）有限公司</td><td>申请公布（据新闻）</td><td>多智能体通信与协同</td><td><span class="b b-b">B</span></td></tr><tr><td class="num"><a href="http://d.wanfangdata.com.cn/patent/ZL_CN202511498925.8_CN121352013A_20260116" target="_blank" rel="noopener">CN 121352013 A</a></td><td>GUI 标注数据生成方法及装置</td><td>申请人待核</td><td>申请公布 2026-01-16</td><td>GUI 标注数据生成</td><td><span class="b b-b">B</span></td></tr></tbody></table></div><h3>2.1 三条路线各自的“专利抓手”</h3>
+<div class="card"><div class="t">纯视觉路线：抓“训练方法”和“轨迹数据”</div>
+<p>智谱 CN 119342136 B 虽然是混合路线，但它的训练与页面处理写得很细；实在 CN 121981161 B 抓的是“SFT 坐标预测＋GRPO 多维奖励”；百度 CN 122615119 A 抓的是“轨迹重组”。这类专利不直接禁止“用截图点按钮”，但会覆盖“怎么训练、怎么造数据、怎么重组轨迹”。</p></div>
+<div class="card"><div class="t">元素路线：抓“元素修复”和“窗口抓取”</div>
+<p>影刀 CN 120045377 B 抓“锚点自动修复”：元素失效后，用目标检测＋图像特征匹配找候选，再做向量修复。来也的授权专利抓“RPA＋AI＋LLM 的窗口元素抓取”。这类专利保护的是“元素定位的稳定性”，不是“端到端视觉模型”。</p></div>
+<div class="card"><div class="t">混合路线：抓“页面 XML＋截图＋无障碍执行”</div>
+<p>智谱 CN 119342136 B 是最典型的混合路线：页面 XML 压缩补全、截图输入 Agent、输出操作类型和位置、用 AccessibilityService 执行。它既是国内厂商的护城河，也是其他国内厂商做混合路线时最需要排查的一件。</p></div>
+</section><section id="s3"><h2><span class="no">TERRITORIALITY</span>03 国外专利在中国的效力</h2><p class="lead">这是整个问题的关键。专利权有严格的地域性：美国授予的专利只在美国有效，中国授予的专利只在中国有效。美国专利不能拿到中国来维权，中国厂商在中国境内实施美国专利的技术，也不构成对美国专利的侵犯。</p><div class="tbl-wrap"><table><thead><tr><th>专利/申请</th><th>权利人</th><th>法域与状态</th><th>中国同族</th><th>在中国可执行？</th><th>结论</th></tr></thead><tbody><tr><td class="num">US 12,430,150 B1</td><td>Anthropic PBC（Adept 团队）</td><td>美国授权 2025-09-30</td><td>未查到 CN 同族</td><td><b>否</b></td><td>中国境内不产生专利权；国内实施该美国专利技术不构成对其中国权利的侵犯（就本件而言）。</td></tr><tr><td class="num">US 2026/0187350 A1</td><td>Anthropic PBC</td><td>美国申请 2026-07-02；优先权 2024-04-25</td><td>未查到 CN 同族</td><td><b>否</b></td><td>与 US 12,430,150 同优先权的后续美国申请；仍只在美国产生程序性权利。</td></tr><tr><td class="num">WO 2026/122860 A1</td><td>Google LLC</td><td>PCT 指定阶段 2026-06-11</td><td>未查到 CN 国家阶段公开</td><td><b>目前否</b></td><td>PCT 默认指定中国，但“指定”不等于“授权”；进入中国国家阶段并授权后，才可能在中国主张。</td></tr><tr><td class="num">US 12,717,599 B1</td><td>Opnova Inc.</td><td>美国授权 2026-08-25</td><td>未查到 CN 同族</td><td><b>否</b></td><td>中国境内不产生专利权；出海美国时风险高。</td></tr><tr><td class="num">US 2026/0064473 A1</td><td>申请人待核</td><td>美国申请 2026-03-05</td><td>未查到 CN 同族</td><td><b>否</b></td><td>同上。</td></tr></tbody></table></div><div class="note warn"><strong>“未查到”不等于“绝对没有”。</strong>本轮用的是公开检索：Justia、Eureka、CNIPA 公开页、天眼查/启信宝。没有查到 CN 同族，可能是因为：申请尚未公开（发明专利 18 个月）、PCT 尚未进入中国国家阶段、或检索词没覆盖。正式结论应由代理所做同族检索（Espacenet/Register/CNIPA 法律状态）。</div>
+<h3>3.1 PCT 的“指定中国”到底意味着什么</h3>
+<p>PCT 国际申请默认指定所有缔约国，包括中国。但“指定”只是程序动作，不等于中国已经授权。只有申请人按规定进入中国国家阶段、CNIPA 受理并授权，才在中国产生专利权。申请公布后，申请人可以要求实施者支付适当使用费；真正能起诉，通常要等到授权之后。所以 <b>WO 2026/122860 A1 现在只是“可能未来进入中国”的申请，不是“现在可以在中国维权的专利”</b>。</p>
+<h3>3.2 那国内厂商到底付不付许可费？</h3>
+<p>没有公开信息显示智谱、字节、阿里、影刀、实在、来也等向 Adept/Anthropic 或 Google 支付 GUI 自动化专利许可费。但要注意：<b>“没有公开许可”不能证明“没有许可”</b>；反过来，也不能因为“没付钱”就推断“专利无效”。更准确的表述是：<b>就中国境内实施而言，这些美国专利本身没有中国权利，所以不存在“必须付许可费”的法律基础</b>。</p>
+<div class="note"><strong>还有一个容易被忽略的点：</strong>如果国内厂商的软件被美国用户使用、部署在美国云上、或产品出口美国，美国专利就可以在美国主张。开源也不豁免专利——开源许可只解决版权，不解决专利权。出海时，US 12,430,150、US 12,717,599、US 2026/0064473 都要重新排查。</div>
+</section><section id="s4"><h2><span class="no">WHY IT LOOKS FINE</span>04 为什么看起来“没事”</h2>
+<ol class="steps">
+<li><b>地域性：美国专利不在中国生效。</b>这是最主要的原因。国内厂商在中国境内做产品，不需要就美国专利付许可费；美国权利人要到中国维权，必须先把同族申请进中国并拿到授权。</li>
+<li><b>技术路线分叉：很多产品根本不走美国专利写的那条路。</b>Adept/Anthropic 的权利要求是“客户端 agent 规范→服务端中间表示→运行时解释→致动命令”；Google 的 WO 是“标注截图＋VLM”。影刀、来也走元素树/窗口抓取，智谱专利文本走 XML＋截图＋AccessibilityService，都不一定读全对方的必要技术特征。</li>
+<li><b>国内厂商自己有专利池。</b>智谱 CN 119342136 B、实在 CN 121981161 B、影刀 CN 120045377 B、来也的窗口元素抓取，都是授权专利。它们既是防御，也是交叉许可的筹码。</li>
+<li><b>很多国内申请还没授权。</b>申请公布不等于授权，不能主张权利；只有授权文本才能作为维权基础。</li>
+<li><b>取证和维权成本高。</b>GUI 操作发生在用户设备上，证据固定难；跨国诉讼成本高、周期长。权利人往往优先选择商业合作，而不是诉讼。</li>
+<li><b>开源与商用分离。</b>UI-TARS 开源，但商用版本、云端服务、手机厂商定制版可能有单独安排；开源不等于放弃专利，也不等于允许商用实施。</li>
+</ol>
+</section><section id="s5"><h2><span class="no">RISK MATRIX</span>05 风险矩阵</h2><div class="tbl-wrap"><table><thead><tr><th>场景</th><th>风险</th><th>说明</th></tr></thead><tbody><tr><td><b>国内自用（中国境内）</b></td><td><span class="b b-low">低（就美/欧专利而言）</span></td><td>美国专利不在中国生效；但要排查国内授权专利（智谱、实在、影刀、来也）</td></tr><tr><td><b>出海美国</b></td><td><span class="b b-high">高</span></td><td>US 12,430,150、US 12,717,599、US 2026/0064473 等可主张；开源不豁免专利</td></tr><tr><td><b>出海欧洲</b></td><td><span class="b b-mid">中</span></td><td>EP 同族/申请存在，需逐件看权利要求与生效国</td></tr><tr><td><b>通过美国云服务触达美国用户</b></td><td><span class="b b-mid">中-高</span></td><td>在美国境内使用/提供服务的，可能落入美国专利；ITC 337 也可能涉及进口产品</td></tr><tr><td><b>开源分发 UI-TARS 类模型</b></td><td><span class="b b-mid">中</span></td><td>开源许可不豁免专利；使用者在美国实施仍可能侵权</td></tr></tbody></table></div></section><section id="s6"><h2><span class="no">IMPLICATIONS</span>06 对启明的建议</h2>
+<ol class="steps">
+<li><b>如果只做中国市场：先排查国内授权专利，不要过度担心美国专利。</b>优先看智谱 CN 119342136 B（混合路线）、实在 CN 121981161 B（训练方法）、影刀 CN 120045377 B（元素修复）、来也窗口元素抓取。美国专利在中国境内不是你的第一风险。</li>
+<li><b>如果做出海：必须做美国 FTO。</b>US 12,430,150（客户端规范＋中间表示）、US 12,717,599（视频演示→提示→对比迭代）、US 2026/0064473（CV＋DOM 混合定位＋自愈）是三件最需要逐字比对的。开源不豁免。</li>
+<li><b>技术路线选“混合”更稳，但要避开智谱的混合专利。</b>用无障碍/元素树做定位、视觉做兜底，比纯坐标预测更容易绕开“纯视觉”权利要求；但页面 XML 压缩补全＋截图＋AccessibilityService 这条组合已经被智谱 CN 119342136 B 覆盖，不能照抄。</li>
+<li><b>把“人工确认/支付密码暂停/权限分级”做成技术特征。</b>这是国内厂商和美国专利共同的空白点，也是最容易形成差异化权利要求的地方。</li>
+<li><b>建立自己的专利池。</b>围绕“多模态＋元素树＋安全确认＋跨设备”申请，形成交叉许可筹码；不要只申请“看屏幕点按钮”这种宽而空的标题。</li>
+</ol>
+<div class="note warn"><strong>一句话：</strong>国内厂商不是“解决了专利”，而是“在中国境内，美国专利本来就不生效；同时他们用自己的路线和专利把风险拆散了”。启明如果要走这条路，先选路线，再排国内专利，最后才看出海。</div>
+</section><section id="s7"><h2><span class="no">SOURCES</span>07 核实与来源</h2>
+<h3>7.1 已核实的公开号</h3>
+<ul>
+<li>智谱：CN 119342136 B（授权 2025-07-15）——天眼查专利页，摘要明确 XML＋截图＋AccessibilityService。</li>
+<li>实在：CN 121981161 B（授权 2026-08-25）——天眼查专利页，权利要求 1 已读。</li>
+<li>影刀：CN 120045377 B（授权 2025-07-11）——企查查专利页，申请人杭州分叉智能。</li>
+<li>百度：CN 122615119 A（申请公布 2026-08-21）——天眼查专利页，权利要求 1 已读。</li>
+<li>阿里：CN 123055682 A（申请公布，据天眼查新闻）；CN 121352013 A（万方，申请人待核）。</li>
+<li>来也：授权名称已核（启信宝，2026-10-27），公开号未在公开页显示。</li>
+</ul>
+<h3>7.2 法域与效力</h3>
+<ul>
+<li>国家知识产权局“专利权有哪些主要特征”：专利权具有地域性，一国授予的专利权仅在该国范围内有效。<a href="https://www.cnipa.gov.cn/art/2020/6/8/art_1750_107432.html" target="_blank" rel="noopener">来源</a></li>
+<li>《中华人民共和国专利法》第六十四条：保护范围以权利要求内容为准。<a href="http://www.npc.gov.cn/c2/c30834/202011/t20201119_308800.html" target="_blank" rel="noopener">来源</a></li>
+<li>PCT 指定与进入国家阶段的程序性说明：PCT 申请不会自动产生任何国家的专利权，必须进入国家阶段并由各国专利局授权。</li>
+</ul>
+<h3>7.3 明确没有把握的部分</h3>
+<ul>
+<li><b>没有做 CNIPA 全文同族检索。</b>“未查到 CN 同族”是基于公开页与二手库，不能排除未公开申请或检索遗漏。</li>
+<li><b>没有逐字读智谱 CN 119342136 B 的全部权利要求。</b>天眼查页面只给摘要，未给权利要求全文；结论基于摘要，按 A（摘要级）标注。</li>
+<li><b>来也、影刀、阿里、字节的专利号不完整。</b>来也公开号未显示；影刀只核到 CN 120045377 B；阿里只核到两件申请；字节未检索到直接 GUI 授权专利，不代表没有。</li>
+<li><b>没有做侵权比对。</b>本报告只回答“路线与专利分布”，不回答“某产品是否落入某权利要求”。</li>
+</ul>
+<div class="note"><strong>建议的下一步：</strong>由代理所用 CNIPA 全文库 + Espacenet 同族，对 US 12,430,150、WO 2026/122860、CN 119342136 B、CN 121981161 B 做一次正式同族与权利要求比对；如果启明要出海，再加一套美国 FTO。</div>
+</section></main></div></div><footer><div class="wrap">国内 GUI 自动化厂商 · 技术路线与专利应对 · 核查基准日 2026-12-04 · 内部调研，非法律意见</div></footer></body></html>

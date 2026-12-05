@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我司OPC · AI 软件专利检索（FTO 前置调研）</title>
+<style>
+  :root{
+    --ink:#16191d; --muted:#5d6672; --faint:#8a929c;
+    --paper:#fbfaf7; --card:#ffffff; --line:#e4e1d8; --line-soft:#efede6;
+    --accent:#0f5c5a; --accent-soft:#e7f0ef;
+    --rust:#a94f2a; --rust-soft:#f7ece6;
+    --high:#a8231b; --high-bg:#fbeae8;
+    --mid:#9a6200; --mid-bg:#fdf3e0;
+    --low:#2d6a41; --low-bg:#e9f3ec;
+    --none:#5d6672; --none-bg:#eef0f2;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    font-size:15px; line-height:1.75; -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent); text-decoration:none; border-bottom:1px solid rgba(15,92,90,.25)}
+  a:hover{border-bottom-color:var(--accent)}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 28px}
+
+  /* cover */
+  .cover{background:#111614;color:#f4f1e8;padding:64px 0 52px;position:relative;overflow:hidden}
+  .cover:after{content:"";position:absolute;right:-120px;top:-120px;width:420px;height:420px;border-radius:50%;
+    background:radial-gradient(circle,rgba(15,92,90,.55),transparent 65%)}
+  .cover .kicker{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:#9db8b2;margin-bottom:18px}
+  .cover h1{font-family:"Noto Serif SC","Songti SC",Georgia,serif;font-size:40px;line-height:1.25;margin:0 0 18px;font-weight:600}
+  .cover .sub{font-size:16px;color:#c9c6bb;max-width:760px;margin:0 0 30px}
+  .meta{display:flex;flex-wrap:wrap;gap:10px 34px;font-size:12.5px;color:#a9a79c;border-top:1px solid rgba(255,255,255,.14);padding-top:20px}
+  .meta b{color:#f4f1e8;font-weight:500}
+  .stamp{display:inline-block;border:1px solid rgba(244,241,232,.35);border-radius:3px;padding:3px 9px;font-size:10.5px;letter-spacing:.14em}
+
+  /* layout */
+  .layout{display:grid;grid-template-columns:212px 1fr;gap:44px;padding:44px 0 80px}
+  nav.toc{position:sticky;top:26px;align-self:start;font-size:13px}
+  nav.toc .t{font-size:10.5px;letter-spacing:.2em;color:var(--faint);margin-bottom:12px}
+  nav.toc a{display:block;padding:6px 0 6px 12px;border-left:2px solid var(--line);color:var(--muted);border-bottom:0}
+  nav.toc a:hover{color:var(--accent);border-left-color:var(--accent)}
+  nav.toc a.sub{padding-left:26px;font-size:12.2px}
+  main{min-width:0}
+
+  section{margin-bottom:56px;scroll-margin-top:20px}
+  h2{font-family:"Noto Serif SC","Songti SC",Georgia,serif;font-size:26px;font-weight:600;margin:0 0 8px;letter-spacing:.01em}
+  h2 .no{color:var(--rust);font-family:Georgia,serif;font-size:14px;letter-spacing:.12em;display:block;margin-bottom:6px;font-weight:400}
+  h3{font-size:17px;font-weight:600;margin:34px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  h4{font-size:14.5px;font-weight:600;margin:22px 0 8px;color:var(--accent)}
+  p{margin:0 0 12px}
+  .lead{font-size:16px;color:#333a41;line-height:1.85}
+  .small{font-size:12.5px;color:var(--muted)}
+  .note{background:#fff;border:1px solid var(--line);border-left:3px solid var(--accent);padding:14px 18px;margin:18px 0;font-size:13.5px;color:#3b434b}
+  .warn{border-left-color:var(--rust);background:var(--rust-soft)}
+  .warn strong{color:var(--rust)}
+
+  /* summary metrics */
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0 8px}
+  .metric{background:var(--card);border:1px solid var(--line);padding:16px 16px 14px}
+  .metric .n{font-family:Georgia,serif;font-size:30px;line-height:1;color:var(--accent)}
+  .metric .l{font-size:12px;color:var(--muted);margin-top:8px}
+
+  /* tables */
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line);background:var(--card);margin:16px 0}
+  table{border-collapse:collapse;width:100%;font-size:12.8px;line-height:1.6}
+  th{background:#f2f0ea;text-align:left;font-weight:600;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:11.5px;letter-spacing:.04em;color:#3a4048}
+  td{padding:10px 12px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+  tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:#fcfbf8}
+  .num{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;white-space:nowrap;font-weight:600}
+
+  /* badges */
+  .b{display:inline-block;font-size:10.5px;line-height:1.6;padding:1px 7px;border-radius:2px;white-space:nowrap;font-weight:600;letter-spacing:.02em}
+  .b-high{color:var(--high);background:var(--high-bg)}
+  .b-mid{color:var(--mid);background:var(--mid-bg)}
+  .b-low{color:var(--low);background:var(--low-bg)}
+  .b-none{color:var(--none);background:var(--none-bg)}
+  .b-a{color:#14532d;background:#dcfce7}
+  .b-b{color:#1e3a8a;background:#e0e7ff}
+  .b-c{color:#7c2d12;background:#ffedd5}
+  .b-app{color:#5b21b6;background:#ede9fe}
+
+  /* patent cards */
+  .card{background:var(--card);border:1px solid var(--line);margin:16px 0;padding:0}
+  .card-h{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;padding:16px 20px;border-bottom:1px solid var(--line-soft)}
+  .card-h .t{font-weight:600;font-size:15px;line-height:1.45}
+  .card-h .id{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--rust);white-space:nowrap;font-weight:600}
+  .card-b{padding:14px 20px 18px}
+  .kv{display:grid;grid-template-columns:88px 1fr;gap:4px 14px;font-size:13px;margin-bottom:12px}
+  .kv dt{color:var(--faint)}
+  .kv dd{margin:0}
+  .claim{background:#faf9f5;border:1px solid var(--line-soft);padding:12px 14px;font-size:12.8px;color:#333a41;margin:10px 0}
+  .claim b{color:var(--accent)}
+  .riskline{display:flex;gap:10px;align-items:flex-start;font-size:13px;margin-top:10px}
+  .riskline .lbl{flex:0 0 62px;color:var(--faint);font-size:12px;padding-top:2px}
+
+  /* project blocks */
+  .proj{border:1px solid var(--line);background:var(--card);margin:18px 0}
+  .proj-h{padding:18px 20px;border-bottom:1px solid var(--line-soft);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+  .proj-h .n{font-family:"Noto Serif SC",Georgia,serif;font-size:20px;font-weight:600}
+  .proj-h .repo{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--muted)}
+  .proj-b{padding:6px 20px 18px}
+  .mech{padding:14px 0;border-bottom:1px dashed var(--line)}
+  .mech:last-child{border-bottom:0}
+  .mech-t{font-weight:600;font-size:14px;margin-bottom:6px}
+  .mech .row{display:grid;grid-template-columns:78px 1fr;gap:8px;font-size:13px;margin:5px 0}
+  .mech .row .l{color:var(--faint);font-size:12px}
+
+  ul,ol{margin:8px 0 14px;padding-left:22px}
+  li{margin:5px 0}
+  code{font-family:ui-monospace,Menlo,monospace;background:#f0eee8;padding:1px 5px;border-radius:2px;font-size:12.5px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .box{background:var(--card);border:1px solid var(--line);padding:16px 18px}
+  .box h4{margin-top:0}
+  .steps{counter-reset:s;list-style:none;padding:0}
+  .steps>li{counter-increment:s;position:relative;padding:0 0 18px 44px;border-left:1px solid var(--line);margin-left:14px}
+  .steps>li:before{content:counter(s);position:absolute;left:-14px;top:-2px;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif}
+  .steps>li:last-child{border-left-color:transparent}
+  .steps b{display:block;margin-bottom:4px;color:var(--ink)}
+
+  footer{border-top:1px solid var(--line);padding:26px 0 50px;font-size:12px;color:var(--faint)}
+
+  @media(max-width:900px){
+    .layout{grid-template-columns:1fr;gap:24px}
+    nav.toc{position:static;display:none}
+    .metrics{grid-template-columns:1fr 1fr}
+    .two{grid-template-columns:1fr}
+    .cover h1{font-size:30px}
+  }
+  @media print{
+    .cover{background:#fff;color:#000;padding:24px 0}
+    .cover:after{display:none}
+    nav.toc{display:none}
+    .layout{display:block}
+    body{font-size:10.5pt}
+    section{page-break-inside:avoid}
+    a{color:#000;border:0}
+  }
+</style>
+</head>
+<body>
+
+<header class="cover">
+  <div class="wrap">
+    <div class="kicker">Freedom-to-Operate · Preliminary Study</div>
+    <h1>我司 OPC：AI 软件专利检索<br>与 FTO 前置调研</h1>
+    <p class="sub">围绕 Orca、Superpowers、REA 三个 MIT 开源项目所对应的核心机制，检索中美欧已公开的 AI 软件专利，识别已受保护的功能点、可能覆盖我司实现的权利要求，并给出一套可复用的 FTO 检索与规避流程。</p>
+    <div class="meta">
+      <span>检索基准日：<b>2026-12-04</b></span>
+      <span>地域：<b>US / CN / EP</b></span>
+      <span>文献类型：<b>授权专利 + 公开申请</b></span>
+      <span class="stamp">内部调研 · 非法律意见</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+<div class="layout">
+
+<nav class="toc">
+  <div class="t">CONTENTS</div>
+  <a href="#s0">结论速览</a>
+  <a href="#s1">01 方法与核实标准</a>
+  <a href="#s2">02 已被专利保护的功能</a>
+  <a class="sub" href="#s2a">多 Agent 编排</a>
+  <a class="sub" href="#s2b">工作区与沙箱</a>
+  <a class="sub" href="#s2c">上下文管理</a>
+  <a class="sub" href="#s2d">代码生成与审查</a>
+  <a class="sub" href="#s2e">提示词与规划</a>
+  <a class="sub" href="#s2f">二进制与行为分析</a>
+  <a href="#s3">03 三项目逐机制比对</a>
+  <a class="sub" href="#s3a">Orca</a>
+  <a class="sub" href="#s3b">Superpowers</a>
+  <a class="sub" href="#s3c">REA</a>
+  <a class="sub" href="#s3d">未检索到的部分</a>
+  <a href="#s4">04 可复用 FTO 流程</a>
+  <a href="#s5">05 结论与行动建议</a>
+  <a href="#s6">附录：完整清单与来源</a>
+</nav>
+
+<main>
+
+<!-- ============ 结论速览 ============ -->
+<section id="s0">
+  <h2><span class="no">EXECUTIVE SUMMARY</span>结论速览</h2>
+  <p class="lead">AI 软件领域已经形成可观的专利密度，但“保护范围”远比新闻标题窄。绝大多数授权专利保护的是<strong>具体的系统架构、参数化路由、隔离顺序或检索方式</strong>，而不是“用 LLM 做某件事”这个概念本身。对我司而言，真正的风险不在“参考了三个开源项目”，而在<strong>落地实现中是否逐字落入了某条独立权利要求的全部技术特征</strong>。</p>
+
+  <div class="metrics">
+    <div class="metric"><div class="n">28</div><div class="l">纳入本报告的可核对专利/申请</div></div>
+    <div class="metric"><div class="n">12</div><div class="l">读到权利要求或官方摘要的核心文献</div></div>
+    <div class="metric"><div class="n">6</div><div class="l">已形成专利簇的功能机制</div></div>
+    <div class="metric"><div class="n">0</div><div class="l">仅针对三个项目本身的专利</div></div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>项目 / 机制</th><th>初步风险</th><th>主要依据</th><th>关键结论</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><b>Orca</b><br><span class="small">worktree 隔离、每工作区一个 CLI 会话、无头运行、JSONL-RPC</span></td>
+          <td><span class="b b-mid">中</span></td>
+          <td>US 2026/0367886 A1（OpenAI）、US 12,562,968 B2（Airia）、US 12,670,045 B1（Mistral）</td>
+          <td>“本地 git worktree + 独立会话”本身风险低；一旦做成<strong>云端容器 + 依赖安装后断网</strong>或<strong>MCP 工具沙箱</strong>，风险显著上升。</td>
+        </tr>
+        <tr>
+          <td><b>Superpowers</b><br><span class="small">需求梳理→计划→测试→代码审查的提示词方法论</span></td>
+          <td><span class="b b-low">低–中</span></td>
+          <td>US 12,608,552 B2（Toyota）、EP 4 530 883 A2（Palantir）、US 12,602,308 B1（U.S. Bancorp）</td>
+          <td>纯“提示词/方法论”在多国难以成为有效专利；但<strong>状态机驱动的 LLM 工作流</strong>、<strong>提示链澄清</strong>、<strong>分层代码审查</strong>已有授权专利，需避免在系统权利要求层面撞车。</td>
+        </tr>
+        <tr>
+          <td><b>REA</b><br><span class="small">本地应用行为分析、二进制分析、evidence-first 输出</span></td>
+          <td><span class="b b-high">中–高</span></td>
+          <td>US 12,265,615 B2（Battelle）、US 11,108,809 B2（FireEye）、US 12,639,438 B2（SonicWall）</td>
+          <td>二进制/动态行为分析是最拥挤的专利区。风险取决于是否做<strong>内存取证、恶意判定、ANN 分类</strong>；仅做“证据采集 + 报告生成”相对安全。</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note warn">
+    <strong>三条必须先说清楚的前提：</strong><br>
+    ① 美国专利只在美国境内生效，中国专利只在中国境内生效，欧洲专利须在指定国生效；FTO 必须按“研发地、部署地、销售地”分别判断。<br>
+    ② MIT 许可证是<strong>版权许可</strong>，不含明示专利许可；而且我司“不复制代码”，所以也很难主张因使用开源代码而产生的默示许可。开源 ≠ 专利安全。<br>
+    ③ 本报告是<strong>公开信息初筛</strong>，不是法律意见；未做法律状态、同族、转让链、无效/异议历史的逐件核查，正式投入前应由专利律师做 claim chart 复核。
+  </div>
+</section>
+
+<!-- ============ 01 方法 ============ -->
+<section id="s1">
+  <h2><span class="no">01 / METHOD</span>方法与核实标准</h2>
+  <p>本报告只采用能给出公开号、且能回溯到官方或半官方文本的文献。为避免“看起来很像”的臆断，我把每篇文献标注了核实等级：</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th style="width:88px">等级</th><th>含义</th><th>本报告中的使用方式</th></tr></thead>
+      <tbody>
+        <tr><td><span class="b b-a">A 级</span></td><td>在 USPTO Official Gazette、EPO 公布文本等官方渠道直接读到<strong>权利要求 1 全文</strong>。</td><td>可逐要素比对，结论最可靠。</td></tr>
+        <tr><td><span class="b b-b">B 级</span></td><td>在 Justia、Eureka、CNIPA 公布系统、OSTI 等数据库读到<strong>书目数据 + 摘要</strong>，或官方公报的完整著录项。</td><td>可判断保护主题，但不把摘要当权利要求。</td></tr>
+        <tr><td><span class="b b-c">C 级</span></td><td>仅见媒体报道、专利解读站点或检索摘要，<strong>未读到原文</strong>。</td><td>只作为线索，明确标注“待核实”。</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>检索路径</h3>
+  <ul>
+    <li><b>官方公报：</b>USPTO Official Gazette（可读到授权文本的权利要求 1）、EPO Publication Server（EP 申请全文 PDF）、CNIPA 专利公布公告系统。</li>
+    <li><b>索引库：</b>Justia Patents、Patsnap Eureka、OSTI、Google Patents 检索入口（本次网络环境下 Google Patents 直连受限，改用上述镜像核对）。</li>
+    <li><b>关键词：</b>中英双语，围绕 multi-agent / agent orchestration / workspace isolation / sandbox / context window / prompt chaining / code review / binary analysis 等展开。</li>
+    <li><b>分类号：</b>G06F 8/*、G06F 9/455、G06F 11/36、G06F 21/53、G06F 21/56、G06N 3/*、G06N 5/*、G06Q 10/*、H04L 63/*。</li>
+  </ul>
+
+  <div class="note">
+    <b>一个重要的时间差：</b>专利申请通常自最早优先权日起 18 个月才公开。今天是 2026-12-04，意味着 2025 年下半年以后的大量申请仍处于“未公开”状态。今天检索不到，不等于不存在。这是所有 FTO 报告的共同盲区，也是建议“持续监视 + 定期复检”的原因。
+  </div>
+</section>
+
+<!-- ============ 02 景观 ============ -->
+<section id="s2">
+  <h2><span class="no">02 / LANDSCAPE</span>AI 领域已被专利保护的功能与机制</h2>
+  <p class="lead">下面按六个机制簇整理。每簇先给全景表，再对最关键的授权专利展开权利要求要点。请注意：<strong>“有专利”与“能用来起诉我司”是两件事</strong>，后者取决于权利要求是否覆盖我司的具体实现。</p>
+
+  <!-- 2A -->
+  <h3 id="s2a">2.1 多 Agent 编排与会话管理</h3>
+  <p>这是 2025–2026 年最密集的申请方向。核心争点集中在三件事：<b>任务如何拆</b>、<b>任务如何路由给某个 Agent</b>、<b>多个 Agent 之间是否共享上下文</b>。</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>公开号</th><th>名称</th><th>权利人</th><th>状态 / 日期</th><th>核心保护点</th><th>等级</th></tr></thead>
+      <tbody>
+        <tr><td class="num">US 12,536,406 B2</td><td>Dynamic AI agent orchestration using a LLM gateway router</td><td>Citibank, N.A.</td><td>授权 2026-01-27</td><td>LLM 拆分子查询 + 按参数匹配 Agent + 路由矩阵 + 结果聚合</td><td><span class="b b-a">A</span></td></tr>
+        <tr><td class="num">US 12,657,609 B1</td><td>Guided multi-agent orchestration for content generation and delivery</td><td>Hostinger operations, UAB</td><td>授权 2026-06-16</td><td>多 Agent 共享上下文 + 全局质量约束 + 选择性重跑</td><td><span class="b b-a">A</span></td></tr>
+        <tr><td class="num">US 12,620,026 B1</td><td>Agentic framework for intent-driven responses in mortgage systems</td><td>PollyEx, Inc.</td><td>授权 2026-05-05</td><td>意图分类 → 预定义工作流 → 客户端 action router</td><td><span class="b b-a">A</span></td></tr>
+        <tr><td class="num">EP 4 530 883 A2</td><td>State machine backed LLM agents</td><td>Palantir Technologies</td><td>申请公开 2025-04-02</td><td>用状态机约束 LLM 的每一步，由 LLM 输出决定下一状态</td><td><span class="b b-b">B</span></td></tr>
+        <tr><td class="num">CN 120493700 A</td><td>基于大语言模型的多智能体控制系统、控制方法</td><td>中国科学院计算技术研究所</td><td>申请公开 2025-08-15</td><td>LLM 生成奖励函数代码 + 策略网络下发控制</td><td><span class="b b-b">B</span></td></tr>
+        <tr><td class="num">CN 123011372 A</td><td>多 Agent 协同编排方法（研发效率与合规）</td><td>中金财富证券</td><td>申请公开 2026-10-30</td><td>面向研发流程的多 Agent 协同编排</td><td><span class="b b-c">C</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-h">
+      <div class="t">Dynamic artificial intelligence agent orchestration using a large language model gateway router</div>
+      <div class="id">US 12,536,406 B2</div>
+    </div>
+    <div class="card-b">
+      <dl class="kv">
+        <dt>权利人</dt><dd>Citibank, N.A.（花旗银行）</dd>
+        <dt>授权日</dt><dd>2026-01-27（USPTO Official Gazette 2026 年第 4 周）</dd>
+        <dt>分类</dt><dd>CPC G06N 3/042；IPC G06F 11/36、G06F 8/41、G06N 3/042、G06N 20/00</dd>
+        <dt>同族线索</dt><dd>系延续案（CIP）链，先前公开 US 2025/0348707 A1；相关在先专利 US 12,111,747、US 12,106,205、US 12,147,513</dd>
+      </dl>
+      <div class="claim"><b>权利要求 1 要点（A 级，逐字核对；本条为“非暂时性计算机可读存储介质”权利要求）：</b>接收带 prompt 的输出请求；每个 AI Agent 关联一个“路由矩阵”，矩阵定义可在软件应用上自主执行的任务集合；<b>用 LLM 把 prompt 切分为多个子查询</b>，每个子查询带一组输出参数（用户类型、时间戳、输出模态、性能阈值、资源占用阈值）；确定每个 Agent 的运行参数（可服务用户类型、时间范围、输出模态、性能指标、资源占用）；<b>逐个子查询比较“输出参数”与“Agent 运行参数”来选出候选 Agent</b>；再按路由矩阵与条件集选任务并自主执行；最后用 LLM 把各 Agent 的结果聚合为整体响应。</div>
+      <div class="riskline"><span class="lbl">保护实质</span><span>不是“多 Agent”本身，而是“<b>LLM 语义拆分 + 参数化能力匹配 + 路由矩阵 + 聚合</b>”这一整套闭环。缺任一要素，通常不落入。</span></div>
+      <div class="riskline"><span class="lbl">对我司</span><span><span class="b b-mid">中</span> 如果 OPC 未来做“根据任务内容自动挑选不同模型/Agent/工具”的智能路由，需要重点比对；若只是固定映射（任务类型 → 指定 Agent CLI），风险低。</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h">
+      <div class="t">Guided multi-agent orchestration for content generation and delivery</div>
+      <div class="id">US 12,657,609 B1</div>
+    </div>
+    <div class="card-b">
+      <dl class="kv">
+        <dt>权利人</dt><dd>Hostinger operations, UAB</dd>
+        <dt>授权日</dt><dd>2026-06-16（Official Gazette 2026 年第 24 周）</dd>
+        <dt>分类</dt><dd>CPC G06Q 30/0276 等；IPC G06Q 30/0241、G06Q 30/0251</dd>
+      </dl>
+      <div class="claim"><b>权利要求 1 要点（A 级）：</b>通过对话界面接收 campaign 需求 → 解析为结构化对象 → 编排多个专用 Agent（各自执行指向 LLM 的结构化 prompt）→ <b>在多个 Agent 之间维持共享上下文，同时执行全局质量约束</b> → 传播约束 → 聚合各 Agent 的机器可读产物 → 生成/校验邮件模板 → 根据用户反馈<b>只重新调用受影响的 Agent</b>，保留未变部分以降低算力。</div>
+      <div class="riskline"><span class="lbl">保护实质</span><span>“共享上下文 + 全局约束传播 + 反馈驱动的选择性重跑”。注意：它与 Orca 的“每个工作区一个独立会话”是相反架构。</span></div>
+      <div class="riskline"><span class="lbl">对我司</span><span><span class="b b-low">低</span> 技术领域（营销邮件）与软件研发差异大；但如果 OPC 实现“多 Agent 共享黑板 + 只重跑受影响 Agent”，则需单独评估。</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h">
+      <div class="t">Agentic framework for intent-driven responses in computer-based mortgage systems</div>
+      <div class="id">US 12,620,026 B1</div>
+    </div>
+    <div class="card-b">
+      <dl class="kv">
+        <dt>权利人</dt><dd>PollyEx, Inc.</dd>
+        <dt>授权日</dt><dd>2026-05-05（Official Gazette 2026 年第 18 周）</dd>
+        <dt>分类</dt><dd>CPC G06Q 40/03；IPC G06Q 40/03、G06F 40/35、G06F 40/40、G06Q 30/015</dd>
+      </dl>
+      <div class="claim"><b>权利要求 1 要点（A 级）：</b>聊天控件 → 远端多 Agent 系统（每个 Agent 各含 LLM）；第一个 LLM 对请求做<b>意图分类</b>并映射到动作；识别 action handler，把唯一标识 key 发给<b>运行在用户设备上的 action router</b>；action handler 按<b>预先固定、独立于 LLM 运行的任务集、Agent 集与顺序</b>执行工作流；通过函数调用与 API 响应完成任务；最后由 response handler 生成对话输出。</div>
+      <div class="riskline"><span class="lbl">保护实质</span><span>“LLM 只做意图识别，流程本身是预定义且不可被 LLM 改变的”。这其实是一种“限制 LLM 自由度”的架构。</span></div>
+      <div class="riskline"><span class="lbl">对我司</span><span><span class="b b-low">低</span> 若 OPC 的流程是固定脚本/状态机（LLM 不改变流程走向），反而更接近该专利；但其限定在“抵押贷款聊天控件 + 客户端 action router”，领域与架构均不同。</span></div>
+    </div>
+  </div>
+
+  <!-- 2B -->
+  <h3 id="s2b">2.2 任务与工作区 / 沙箱隔离</h3>
+  <p>这是与 Orca 最直接相关的一簇。专利保护的往往不是“隔离”这个概念，而是<b>隔离的具体顺序、边界与网络控制方式</b>。</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>公开号</th><th>名称</th><th>权利人</th><th>状态 / 日期</th><th>核心保护点</th><th>等级</th></tr></thead>
+      <tbody>
+        <tr><td class="num">US 2026/0367886 A1</td><td>Isolation of Automated Software Development with Generative Response Engines</td><td>OpenAI OpCo, LLC</td><td>申请公开 2026-11-19</td><td>容器内先拉依赖/构建，再<b>关闭网络接口</b>，AI 仅经内部接口操作</td><td><span class="b b-b">B</span></td></tr>
+        <tr><td class="num">US 12,562,968 B2</td><td>Proxy-based secure MCP server access for AI agents</td><td>Airia LLC</td><td>授权 2026-02-24</td><td>SSE 桥接器按 HTTP 头中的定义实例化 <b>nano sandbox</b>，校验资源与权限后执行 MCP Server</td><td><span class="b b-a">A</span></td></tr>
+        <tr><td class="num">US 12,670,045 B1</td><td>Code implemented tool calls</td><td>Mistral AI</td><td>授权 2026-06-30</td><td>LLM 生成“代码块”批量调用工具，在<b>可恢复沙箱</b>中执行，遇客户端工具调用则暂停并重放</td><td><span class="b b-b">B</span></td></tr>
+        <tr><td class="num">CN 120493700 A</td><td>基于大语言模型的多智能体控制系统</td><td>中科院计算所</td><td>申请公开 2025-08-15</td><td>仿真子系统生成/纠错奖励函数代码，协调子系统下发策略</td><td><span class="b b-b">B</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-h">
+      <div class="t">Isolation of Automated Software Development with Generative Response Engines</div>
+      <div class="id">US 2026/0367886 A1</div>
+    </div>
+    <div class="card-b">
+      <dl class="kv">
+        <dt>申请人</dt><dd>OpenAI OpCo, LLC（发明人：Fotios Chantzis、Channing Conger、Joshua Ma）</dd>
+        <dt>状态</dt><dd><span class="b b-app">申请公开，未授权</span> 公开日 2026-11-19；申请日 2025-09-10；优先权临时申请 63/806,537（2025-05-15）</dd>
+        <dt>分类</dt><dd>US 717/106（软件生成）</dd>
+      </dl>
+      <div class="claim"><b>权利要求 1 要点（B 级，据公开解读与原文摘录）：</b>启动容器；容器内有 AI 可经内部连接访问的服务，以及外部网络接口；<b>在联网状态下</b>拉取代码仓库、安装仓库声明的依赖包、构建 build target；<b>依赖包获取完成后，禁用外部网络接口</b>；此后 AI 仅通过内部接口（终端、文件编辑）工作；结束后输出变更摘要与命令日志，供人工复核。</div>
+      <div class="riskline"><span class="lbl">保护实质</span><span>“先装依赖、后断网、再让 AI 干活”的<b>时序</b>，加上容器与内部接口的架构。单独看“断网”不构成侵权，必须整套顺序。</span></div>
+      <div class="riskline"><span class="lbl">对我司</span><span><span class="b b-mid">中–高</span> 若 OPC 只做本地 git worktree，不落入；若做云端执行环境并采用“安装完依赖再断网”，则高度相关。注意这是申请，尚未授权，但可形成在先公开。</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h">
+      <div class="t">Proxy-based secure model context protocol server access for artificial intelligence agents</div>
+      <div class="id">US 12,562,968 B2</div>
+    </div>
+    <div class="card-b">
+      <dl class="kv">
+        <dt>权利人</dt><dd>Airia LLC（Alpharetta, GA）</dd>
+        <dt>授权日</dt><dd>2026-02-24（Official Gazette 2026 年第 8 周）</dd>
+        <dt>分类</dt><dd>CPC H04L 41/40；IPC H04L 41/40、G06F 21/53、H04L 67/02</dd>
+      </dl>
+      <div class="claim"><b>权利要求 1 要点（A 级）：</b>收到 AI Agent 所用 MCP Client 的请求；判断目标 MCP Server 使用 STDIO 传输；由 <b>SSE 桥接器</b>依据“定义”实例化 <b>nano sandbox</b>——该定义从请求中提取或按 MCP Server 标识检索，<b>写在 HTTP 头里</b>，并先校验资源与权限是否符合安全规则；在沙箱内执行 MCP Server；改用 SSE 传输并保持长连接；对每条资源命令做安全校验、转发、校验输出后再回传客户端。</div>
+      <div class="riskline"><span class="lbl">保护实质</span><span>非常具体：<b>SSE 桥接 + HTTP 头携带沙箱定义 + nano sandbox + 双向校验</b>。这是“窄而硬”的权利要求，反而容易规避。</span></div>
+      <div class="riskline"><span class="lbl">对我司</span><span><span class="b b-mid">中</span> 仅在 OPC 实现 MCP 工具托管且采用 SSE 桥接/HTTP 头定义沙箱时相关。Orca 的 Agent CLI 会话模型不涉及 MCP 传输桥接。</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h">
+      <div class="t">Code implemented tool calls</div>
+      <div class="id">US 12,670,045 B1</div>
+    </div>
+    <div class="card-b">
+      <dl class="kv">
+        <dt>权利人</dt><dd>Mistral AI</dd>
+        <dt>授权日</dt><dd>2026-06-30（申请日 2026-03-04，走快速通道）</dd>
+        <dt>分类</dt><dd>CPC G06F 9/547；IPC G06F 9/54</dd>
+      </dl>
+      <div class="claim"><b>权利要求要点（B 级，据多篇公开解读）：</b>LLM 输出一个<b>可执行代码块</b>，其中封装多个工具调用；服务端在<b>无状态、可恢复的代码执行沙箱</b>中运行该代码块；遇到必须由客户端执行的工具调用时<b>暂停</b>，把该调用下发客户端，收到结果后<b>从代码块顶部重放</b>；只把最终结果暴露给 LLM，并提供求值栈以支持确定性重放。</div>
+      <div class="riskline"><span class="lbl">保护实质</span><span>“CodeAct 式代码块 + 无状态沙箱 + 暂停/重放”。业界普遍认为其真正的现有技术更接近 durable execution，权利要求写得较窄。</span></div>
+      <div class="riskline"><span class="lbl">对我司</span><span><span class="b b-low">低–中</span> Orca 的 JSONL-RPC 是“逐条请求-响应”的会话协议，不是“代码块 + 重放”。只要不做“暂停后从头重放”，一般不落入。</span></div>
+    </div>
+  </div>
+
+  <!-- 2C -->
+  <h3 id="s2c">2.3 上下文管理</h3>
+  <p>“上下文窗口不够用”是所有 AI 编程工具的共性痛点，因此围绕<b>压缩、摘要、缓存、裁剪、可视化</b>形成了大量申请。授权专利的共同点是：都限定了具体的“怎么压”。</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>公开号</th><th>名称</th><th>权利人</th><th>状态 / 日期</th><th>核心保护点</th><th>等级</th></tr></thead>
+      <tbody>
+        <tr><td class="num">US 12,430,124 B2</td><td>Reducing context length in processing codebase using LLM</td><td>JPMorgan Chase Bank</td><td>授权 2025-09-30</td><td>用代码中的 docstring 生成摘要，按代码结构组织，决定传摘要还是传原文</td><td><span class="b b-b">B</span></td></tr>
+        <tr><td class="num">US 12,387,050 B2</td><td>Multi-stage LLM with unlimited context</td><td>AtomBeam Technologies</td><td>授权 2025-08-12</td><td>大模型生成“thought”后缓存，路由器决定走大模型还是命中缓存，再交小模型</td><td><span class="b b-b">B</span></td></tr>
+        <tr><td class="num">US 2026/0154317 A1</td><td>Prompt context control / automatic context scoping</td><td>Microsoft Technology Licensing</td><td>申请公开 2026-06-04</td><td>在送模型前自动移除旧上下文，并可视化当前上下文</td><td><span class="b b-b">B</span></td></tr>
+        <tr><td class="num">US 12,645,723 B1</td><td>Automated prompt optimization for generative language models</td><td>Microsoft Technology Licensing</td><td>授权 2026-06-02</td><td>迭代变异 prompt + 检索历史示例来优化提示词</td><td><span class="b b-b">B</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-h">
+      <div class="t">System and method for reducing context length in processing codebase using large language model</div>
+      <div class="id">US 12,430,124 B2</div>
+    </div>
+    <div class="card-b">
+      <dl class="kv">
+        <dt>权利人</dt><dd>JPMorgan Chase Bank, N.A.</dd>
+        <dt>授权日</dt><dd>2025-09-30（申请日 2023-09-20）</dd>
+        <dt>分类</dt><dd>CPC G06F 8/70、G06F 8/73</dd>
+      </dl>
+      <div class="claim"><b>摘要层面（B 级）：</b>接收包含多个文件的代码库；识别文件中的 <b>docstring</b>；用 LLM 生成摘要；按代码库结构组织摘要；再判断下游任务是传“摘要”还是传“原始代码”，以此降低送给 LLM 的上下文长度。</div>
+      <div class="riskline"><span class="lbl">保护实质</span><span>关键限定是“<b>docstring 驱动的摘要 + 按结构组织 + 摘要/原文二选一</b>”。用 AST、符号图、向量检索做上下文压缩，通常不落入。</span></div>
+      <div class="riskline"><span class="lbl">对我司</span><span><span class="b b-mid">中</span> 如果 OPC 的仓库上下文构建依赖“抽取注释/docstring 生成摘要”，在美国市场需要比对；若用符号索引 + 检索，风险明显降低。</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h">
+      <div class="t">Multi-stage LLM with unlimited context</div>
+      <div class="id">US 12,387,050 B2</div>
+    </div>
+    <div class="card-b">
+      <dl class="kv">
+        <dt>权利人</dt><dd>AtomBeam Technologies Inc.</dd>
+        <dt>授权日</dt><dd>2025-08-12</dd>
+        <dt>分类</dt><dd>G06N 3/* 相关</dd>
+      </dl>
+      <div class="claim"><b>摘要层面（B 级）：</b>路由器把 prompt 要么送给大模型做“thought generation”，要么命中“thought cache”；大模型产出的 thought 与原 prompt 组合后，再经小模型处理；通过缓存与多级模型降低算力，同时维持推理能力。</div>
+      <div class="riskline"><span class="lbl">保护实质</span><span>“<b>thought 缓存 + 大/小模型两级路由</b>”。单纯的会话历史缓存或向量记忆不等同。</span></div>
+      <div class="riskline"><span class="lbl">对我司</span><span><span class="b b-low">低–中</span> OPC 若做“同一任务内复用推理结果/缓存中间结论”，需要看是否构成两级路由；否则风险低。</span></div>
+    </div>
+  </div>
+
+  <!-- 2D -->
+  <h3 id="s2d">2.4 代码生成与审查流程</h3>
+  <p>这是与 Superpowers 最相关、也是中国申请人最活跃的一簇。授权专利往往绑定<b>特定检索方式、组织层级或规则库结构</b>。</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>公开号</th><th>名称</th><th>权利人</th><th>状态 / 日期</th><th>核心保护点</th><th>等级</th></tr></thead>
+      <tbody>
+        <tr><td class="num">US 12,602,308 B1</td><td>LLM-assisted hierarchical code review system</td><td>U.S. Bancorp</td><td>授权 2026-04-14</td><td>代码变更关联组织层级；混合检索分层规则库；LLM 应用规则并标注层级</td><td><span class="b b-a">A</span></td></tr>
+        <tr><td class="num">EP 4 679 257 A1</td><td>Context provisioning system for code generation with LLM</td><td>SAP SE</td><td>申请公开 2026-01-14</td><td>为代码生成动态准备/供给上下文</td><td><span class="b b-b">B</span></td></tr>
+        <tr><td class="num">CN 121560720 A</td><td>大语言模型与静态代码检查工具结合的代码规范审查</td><td>成都索贝数码科技</td><td>申请公开 2026-02-24</td><td>LLM + 静态检查工具双通道审查代码规范</td><td><span class="b b-b">B</span></td></tr>
+        <tr><td class="num">CN 122111815 A</td><td>融合多智能体协同推理的代码审查结果优化</td><td>苏州企业（英文名截断，待核）</td><td>申请公开 2026-05-29</td><td>多 Agent + 提示词模板协同推理做代码审查</td><td><span class="b b-b">B</span></td></tr>
+        <tr><td class="num">CN 119473306 A</td><td>基于大语言模型的辅助代码审查方法及系统</td><td>待核</td><td>申请公开 2025-02-18</td><td>支持私有化部署的 LLM 辅助代码审查</td><td><span class="b b-c">C</span></td></tr>
+        <tr><td class="num">US 2026/0236586 A1</td><td>AI agents that review hardware code</td><td>Microsoft</td><td>申请公开 2026-08-13</td><td>多 Agent 协作审查硬件（RTL）代码</td><td><span class="b b-c">C</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-h">
+      <div class="t">LLM-assisted hierarchical code review system</div>
+      <div class="id">US 12,602,308 B1</div>
+    </div>
+    <div class="card-b">
+      <dl class="kv">
+        <dt>权利人</dt><dd>U.S. Bancorp, National Association</dd>
+        <dt>授权日</dt><dd>2026-04-14（Official Gazette 2026 年第 15 周）</dd>
+        <dt>分类</dt><dd>CPC G06F 11/3604；IPC G06F 11/3604、G06F 8/71、G06N 5/025</dd>
+      </dl>
+      <div class="claim"><b>权利要求 1 要点（A 级）：</b>接收与<b>多层级组织结构</b>关联的代码变更请求；确定该请求在组织中的层级位置；从<b>分层知识库</b>检索多条代码审查规则，检索采用“<b>稠密向量相似度 + 稀疏关键词</b>”的混合检索；知识库按组织结构分层存储规则；用 LLM 把规则应用到变更上生成审查意见，且意见需<b>标出每条规则所属层级</b>。</div>
+      <div class="riskline"><span class="lbl">保护实质</span><span>“<b>组织层级 + 分层规则库 + 混合检索 + 层级标注</b>”。四个要素缺一不可。</span></div>
+      <div class="riskline"><span class="lbl">对我司</span><span><span class="b b-low">低</span> 如果 Superpowers 式审查只是通用清单（安全、可读性、测试），不按企业组织层级检索规则，通常不落入。</span></div>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>中国市场的特别提示：</b>CN 121560720 A、CN 122111815 A 都直接指向“LLM/多 Agent 做代码审查”。虽然目前是申请公开、尚未授权，且权利要求未知，但它们说明：<b>在中国做“多 Agent 代码审查”这一功能，未来 2–3 年出现可执行专利的概率不低</b>。建议把“审查规则来源、Agent 协作方式、输出结构”做成差异化设计，并留存研发记录。
+  </div>
+
+  <!-- 2E -->
+  <h3 id="s2e">2.5 提示词与规划流程</h3>
+  <p>这一簇最容易被误解。纯“提示词模板”“让模型先计划再执行”的方法，在多国都面临<b>客体适格性</b>问题（美国 Alice/§101，中国“智力活动规则”）。真正拿到授权的是把它写成<b>具体系统/状态机/交互步骤</b>的申请。</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>公开号</th><th>名称</th><th>权利人</th><th>状态 / 日期</th><th>核心保护点</th><th>等级</th></tr></thead>
+      <tbody>
+        <tr><td class="num">US 12,608,552 B2</td><td>Prompt chaining system for generative AI systems</td><td>Toyota Research Institute</td><td>授权 2026-04-21</td><td>交互式提示链，处理异常/歧义/欠定义要素</td><td><span class="b b-b">B</span></td></tr>
+        <tr><td class="num">EP 4 530 883 A2</td><td>State machine backed LLM agents</td><td>Palantir Technologies</td><td>申请公开 2025-04-02</td><td>状态机约束 LLM 执行路径，LLM 输出决定下一状态</td><td><span class="b b-b">B</span></td></tr>
+        <tr><td class="num">CN 122114463 A</td><td>任务规划执行方法、装置、电子设备及存储介质</td><td>待核</td><td>申请公开 2026</td><td>结构化场景图 + 提示词驱动 LLM 输出子任务与执行计划</td><td><span class="b b-c">C</span></td></tr>
+        <tr><td class="num">CN 122309842 A</td><td>基于任务分解偏差评估的浏览 Agent 查询规划</td><td>待核</td><td>申请公开 2026</td><td>LLM 拆子查询 + DAG + 成本选择</td><td><span class="b b-c">C</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-h">
+      <div class="t">State machine backed LLM agents</div>
+      <div class="id">EP 4 530 883 A2</div>
+    </div>
+    <div class="card-b">
+      <dl class="kv">
+        <dt>申请人</dt><dd>Palantir Technologies Inc.（Denver, CO）</dd>
+        <dt>公开日</dt><dd>2025-04-02（申请号 24195969.1，优先权 US 2023-09-29）</dd>
+        <dt>分类</dt><dd>IPC G06F 16/3329、G06F 16/9032；CPC G06F 16/90332、G06F 16/33295</dd>
+      </dl>
+      <div class="claim"><b>摘要/权利要求要点（B 级）：</b>由“agent service”与 LLM 交互完成一次 run：<b>向 LLM 提供对状态机的访问</b>；用 LLM 执行初始状态；<b>至少基于初始 LLM 输出确定下一状态</b>；再执行该后续状态。即：状态空间由系统定义，路径由 LLM 在状态间选择。</div>
+      <div class="riskline"><span class="lbl">保护实质</span><span>“<b>LLM 决定状态转移</b>”是核心。若流程完全由确定性代码控制、LLM 只在固定节点做固定任务，则不同。</span></div>
+      <div class="riskline"><span class="lbl">对我司</span><span><span class="b b-mid">中</span> Superpowers 的“需求→计划→测试→审查”如果实现为“由 LLM 判断下一步进入哪个阶段”，在欧洲市场需重点比对；若阶段顺序固定、LLM 不能改道，风险低。</span></div>
+    </div>
+  </div>
+
+  <!-- 2F -->
+  <h3 id="s2f">2.6 二进制与行为分析</h3>
+  <p>这是三个项目里专利密度最高的方向，也是 REA 的主要风险来源。核心专利大多诞生于网络安全/恶意软件检测领域，保护点集中在<b>动态执行监控、内存取证、特征分类</b>。</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>公开号</th><th>名称</th><th>权利人</th><th>状态 / 日期</th><th>核心保护点</th><th>等级</th></tr></thead>
+      <tbody>
+        <tr><td class="num">US 12,265,615 B2</td><td>Systems and methods for binary code analysis</td><td>Battelle Energy Alliance（美国能源部）</td><td>授权</td><td>二进制代码分析（申请号 17/308,006）</td><td><span class="b b-b">B</span></td></tr>
+        <tr><td class="num">US 11,108,809 B2</td><td>Analyzing binary code for malware classification using ANN</td><td>FireEye, Inc.</td><td>授权</td><td>情报驱动分析 + 计算分析双子系统，用神经网络分类二进制恶意性</td><td><span class="b b-b">B</span></td></tr>
+        <tr><td class="num">US 12,639,438 B2</td><td>Just in time memory analysis for malware detection</td><td>SonicWall Inc.</td><td>授权 2026-05-26</td><td>在恶意软件检测中做即时内存分析/取证</td><td><span class="b b-b">B</span></td></tr>
+        <tr><td class="num">CN 122113104 A</td><td>多维代码分析 + 加密流量行为协同的恶意软件检测</td><td>待核</td><td>申请公开 2026</td><td>静态代码分析与网络行为联合判定</td><td><span class="b b-c">C</span></td></tr>
+        <tr><td class="num">EP 3 588 346 A1</td><td>Method of detecting malicious files resisting analysis in an isolated environment</td><td>待核</td><td>申请公开 2020-01-01</td><td>隔离环境中监控进程/线程事件，识别反分析行为</td><td><span class="b b-c">C</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note warn">
+    <b>REA 的关键分水岭：</b>“采集应用行为证据并生成报告”与“判定恶意/做内存取证”在法律上是两类东西。前者更接近通用数据处理与文档生成，后者直接落入上述专利簇。REA 的 <b>evidence-first</b> 设计如果能坚持“只呈现证据、不做恶意定性、不做内存 dump”，风险会显著下降。
+  </div>
+</section>
+
+<!-- ============ 03 三项目 ============ -->
+<section id="s3">
+  <h2><span class="no">03 / PROJECT MAPPING</span>针对三个开源项目的逐机制比对</h2>
+  <p class="lead">先说结论：<b>没有检索到任何一件“以 Orca / Superpowers / REA 命名或专门针对其架构”的专利</b>。风险来自它们所采用的通用机制，而非项目本身。以下是逐机制的对照。</p>
+
+  <!-- Orca -->
+  <div class="proj" id="s3a">
+    <div class="proj-h">
+      <div><div class="n">Orca</div><div class="repo">stablyai/orca · MIT</div></div>
+      <div><span class="b b-mid">综合风险：中</span></div>
+    </div>
+    <div class="proj-b">
+
+      <div class="mech">
+        <div class="mech-t">① 一任务一 git worktree</div>
+        <div class="row"><span class="l">对应专利</span><span><b>未检索到</b>直接保护“git worktree 作为任务隔离单元”的专利。检索了 US/CN/EP 的 worktree、working tree、isolated working copy 等关键词，命中均为 Git 使用文档或非专利文献。</span></div>
+        <div class="row"><span class="l">相邻风险</span><span>US 2026/0367886 A1（OpenAI）保护的是“<b>容器 + 断网</b>”，不是 worktree；US 12,562,968 B2（Airia）保护“<b>MCP 沙箱</b>”，也不是 worktree。二者都不覆盖纯本地 worktree。</span></div>
+        <div class="row"><span class="l">规避空间</span><span>大。worktree 是 Git 原生能力，属于现有技术；只要不把它包装成“容器/沙箱 + 网络切断 + 云端执行”的闭环，基本无专利风险。</span></div>
+      </div>
+
+      <div class="mech">
+        <div class="mech-t">② 每工作区一个 Agent CLI 会话</div>
+        <div class="row"><span class="l">对应专利</span><span><b>未检索到</b>直接覆盖“每工作区绑定一个 CLI 会话”的专利。相近的是会话管理类专利，但多限定于网络会话、客服会话或共享聊天会话，技术领域不同。</span></div>
+        <div class="row"><span class="l">相邻风险</span><span>US 12,657,609 B1（Hostinger）保护“多 Agent <b>共享</b>上下文 + 选择性重跑”，与“每工作区独立会话、不共享”相反；US 2026/0154317 A1（Microsoft）保护“<b>自动裁剪</b>上下文”，若 OPC 做会话内自动摘要/裁剪需关注。</span></div>
+        <div class="row"><span class="l">规避空间</span><span>大。独立会话、按工作区隔离状态，本身就是与上述专利相反的设计。建议在文档中明确“会话之间不共享上下文”。</span></div>
+      </div>
+
+      <div class="mech">
+        <div class="mech-t">③ 无头运行时（headless）</div>
+        <div class="row"><span class="l">对应专利</span><span><b>未检索到</b>针对“AI 编程 Agent 无头运行”的专利。无头/守护进程/后台任务是通用计算概念，单独很难获得有效保护。</span></div>
+        <div class="row"><span class="l">相邻风险</span><span>若“无头”与“云端沙箱 + 权限隔离 + 审计日志”组合，可能靠近 OpenAI 的申请（US 2026/0367886 A1）与 Airia 的沙箱专利（US 12,562,968 B2）。</span></div>
+        <div class="row"><span class="l">规避空间</span><span>中。保持“本地/用户自有环境执行”，不提供云端托管执行，可远离该簇。</span></div>
+      </div>
+
+      <div class="mech">
+        <div class="mech-t">④ JSONL-RPC 通信</div>
+        <div class="row"><span class="l">对应专利</span><span><b>未检索到</b>。以 JSONL 行分隔消息做 RPC 属于通用协议实现，公开文献中大量存在，几乎不可能形成有效专利；即使有申请，也极易被在先技术击穿。</span></div>
+        <div class="row"><span class="l">相邻风险</span><span>US 12,670,045 B1（Mistral）保护“代码块批量工具调用 + 沙箱暂停/重放”，与逐行 RPC 不同。</span></div>
+        <div class="row"><span class="l">规避空间</span><span>很大。无需规避，只需保留“逐请求-响应、不重放”的实现特征。</span></div>
+      </div>
+
+      <div class="note">
+        <b>Orca 的行动建议：</b>把“本地 worktree + 独立会话 + 逐行 RPC”明确写进技术文档，作为与“云端容器沙箱 + 断网 + MCP 代理”的区分点；如果未来上线云端执行，先做一次针对 US 2026/0367886 A1 与 US 12,562,968 B2 的 claim chart。
+      </div>
+    </div>
+  </div>
+
+  <!-- Superpowers -->
+  <div class="proj" id="s3b">
+    <div class="proj-h">
+      <div><div class="n">Superpowers</div><div class="repo">obra/superpowers · MIT</div></div>
+      <div><span class="b b-low">综合风险：低–中</span></div>
+    </div>
+    <div class="proj-b">
+
+      <div class="mech">
+        <div class="mech-t">① 需求梳理 → 计划 → 测试 → 代码审查 的方法论</div>
+        <div class="row"><span class="l">对应专利</span><span><b>未检索到</b>直接保护“该四阶段方法论”的专利。原因很现实：纯流程/规则/提示词在多国属于不可专利的抽象思想或智力活动规则。</span></div>
+        <div class="row"><span class="l">相邻风险</span><span>一旦写成“系统”，就可能靠近：EP 4 530 883 A2（Palantir，LLM 决定状态转移）、US 12,608,552 B2（Toyota，交互式提示链）、US 12,602,308 B1（U.S. Bancorp，分层代码审查规则库）。</span></div>
+        <div class="row"><span class="l">规避空间</span><span>大。保持“提示词 + 文档模板 + 人工触发”的形态，不把它产品化为“由 LLM 自主决定阶段跳转的编排引擎”，即可远离上述系统权利要求。</span></div>
+      </div>
+
+      <div class="mech">
+        <div class="mech-t">② 提示词链 / 规划提示</div>
+        <div class="row"><span class="l">对应专利</span><span>US 12,608,552 B2（Toyota Research Institute）是最接近的授权专利，保护“交互式提示链处理异常/歧义/欠定义要素”；US 12,645,723 B1（Microsoft）保护“迭代变异 + 历史示例检索”的提示词自动优化。</span></div>
+        <div class="row"><span class="l">权利要求要点</span><span>Toyota 案的核心是“<b>链式提示 + 交互澄清</b>”；Microsoft 案的核心是“<b>自动改写提示词</b>”。二者都不是“固定模板按顺序执行”。</span></div>
+        <div class="row"><span class="l">规避空间</span><span>中。避免“根据模型输出自动回到上一步追问/澄清”的交互链；避免“自动变异提示词并择优”。固定模板、人工确认、线性执行更安全。</span></div>
+      </div>
+
+      <div class="mech">
+        <div class="mech-t">③ 测试生成与代码审查提示词</div>
+        <div class="row"><span class="l">对应专利</span><span>美国有大量“LLM 生成测试/审查”的申请（如 US 2024/0311272 A1，用 LLM 判断 PR 中新文件是否需要测试，C 级待核）；中国有 CN 121560720 A、CN 122111815 A、CN 119473306 A。授权且权利要求清晰的代表性专利是 US 12,602,308 B1。</span></div>
+        <div class="row"><span class="l">规避空间</span><span>中。审查规则不要按“企业组织层级 + 分层知识库 + 混合检索”组织；测试生成不要绑定“用 LLM 预测是否需要测试并输出固定答案格式”。</span></div>
+      </div>
+
+      <div class="note">
+        <b>Superpowers 的行动建议：</b>它的价值在“方法论与提示词”，这恰恰是专利保护最弱的部分。建议以<b>防御性公开</b>（把提示词与流程完整开源、保留时间戳）为主，而不是追求专利；同时避免把它做成“LLM 自主编排阶段”的商业系统。
+      </div>
+    </div>
+  </div>
+
+  <!-- REA -->
+  <div class="proj" id="s3c">
+    <div class="proj-h">
+      <div><div class="n">REA</div><div class="repo">morluto/rea · MIT</div></div>
+      <div><span class="b b-high">综合风险：中–高</span></div>
+    </div>
+    <div class="proj-b">
+
+      <div class="mech">
+        <div class="mech-t">① 本地应用行为分析</div>
+        <div class="row"><span class="l">对应专利</span><span>专利密度高。US 12,639,438 B2（SonicWall，即时内存分析）、EP 3588346 A1（隔离环境监控进程事件识别反分析行为）、CN 122113104 A（代码分析 + 加密流量行为协同）。</span></div>
+        <div class="row"><span class="l">权利要求要点</span><span>多数覆盖“<b>在受控/隔离环境中执行目标 → 拦截或监控进程、线程、内存事件 → 基于行为特征做安全判定</b>”。</span></div>
+        <div class="row"><span class="l">规避空间</span><span>中。REA 若只做“用户态行为采集 + 结构化证据 + 报告”，不触碰内存取证、不做恶意判定，则不落入“malware detection”类权利要求。</span></div>
+      </div>
+
+      <div class="mech">
+        <div class="mech-t">② 二进制分析</div>
+        <div class="row"><span class="l">对应专利</span><span>US 12,265,615 B2（Battelle，美国能源部）、US 11,108,809 B2（FireEye，ANN 恶意分类）。</span></div>
+        <div class="row"><span class="l">权利要求要点</span><span>Battelle 案围绕“二进制代码分析”的系统/方法；FireEye 案是“情报驱动 + 计算分析”双子系统，用神经网络对二进制做恶意性分类。</span></div>
+        <div class="row"><span class="l">规避空间</span><span>中。避免“训练神经网络对二进制做恶意/非恶意分类”；避免“静态反汇编 + 动态执行 + 评分”的完整恶意判定链。做“结构化解析 + 证据索引 + 人工可读报告”更安全。</span></div>
+      </div>
+
+      <div class="mech">
+        <div class="mech-t">③ evidence-first 输出</div>
+        <div class="row"><span class="l">对应专利</span><span><b>未检索到</b>直接保护“evidence-first 报告生成”的专利。证据链、可追溯日志、报告模板属于通用文档生成，专利性弱。</span></div>
+        <div class="row"><span class="l">相邻风险</span><span>如果“证据”来自内存 dump 或恶意行为监控，风险回到 ①；如果只是把已有日志整理成报告，风险低。</span></div>
+        <div class="row"><span class="l">规避空间</span><span>大。把 evidence-first 做成核心卖点，反而是最安全的差异化方向。</span></div>
+      </div>
+
+      <div class="note">
+        <b>REA 的行动建议：</b>优先在中国境内部署与分析（避开美国专利）；如果要进入美国市场，务必先针对 SonicWall、FireEye、Battelle 三件做 claim chart，并确认是否触发“恶意软件检测/内存取证”要素。
+      </div>
+    </div>
+  </div>
+
+  <!-- 未检索到 -->
+  <h3 id="s3d">3.4 明确“未检索到”的部分与检索局限</h3>
+  <div class="two">
+    <div class="box">
+      <h4>未检索到对应专利的机制</h4>
+      <ul>
+        <li>以 <code>git worktree</code> 作为“一任务一隔离工作区”的方法本身</li>
+        <li>“每个工作区绑定一个 Agent CLI 会话”的具体实现</li>
+        <li>以 JSONL 行分隔消息做 Agent RPC 的协议</li>
+        <li>“需求→计划→测试→审查”四阶段方法论的纯流程本身</li>
+        <li>evidence-first 报告生成本身</li>
+      </ul>
+      <p class="small">这些“未检索到”是<b>在本次检索范围与关键词下</b>的结论，不等于绝对不存在。</p>
+    </div>
+    <div class="box">
+      <h4>本次检索的局限</h4>
+      <ul>
+        <li>未使用 Derwent、incoPat、智慧芽等付费全库；仅用公开渠道抽样</li>
+        <li>未逐件核查法律状态、同族、转让、无效/异议历史</li>
+        <li>未做非专利文献（论文、开源代码、产品文档）的在先技术检索</li>
+        <li>2025 年下半年后的申请大量未公开（18 个月延迟）</li>
+        <li>中国专利仅做主题抽样，未穷尽 CN 全库</li>
+        <li>未做权利要求逐要素 claim chart（需律师复核）</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 FTO 流程 ============ -->
+<section id="s4">
+  <h2><span class="no">04 / PLAYBOOK</span>一套可复用的 FTO 检索流程</h2>
+  <p class="lead">这套流程可以直接交给法务/研发复用。核心原则：<b>先拆产品特征，再检索；先看独立权利要求，再谈侵权；先排除不落入的要素，再谈规避。</b></p>
+
+  <ol class="steps">
+    <li>
+      <b>第 0 步：把产品拆成“技术特征清单”</b>
+      不要用“我们做 AI 编程助手”去检索，而要拆成可比对的动作：任务如何创建、工作区如何隔离、会话如何保持、上下文如何组装、工具如何调用、审查规则从哪来、结果如何输出。每个动作写成一句“主语+动作+对象”，后续直接填进 claim chart。
+    </li>
+    <li>
+      <b>第 1 步：建立中英关键词矩阵</b>
+      每个特征至少准备 3 组同义词，中英各一套。示例：<br>
+      <code>multi-agent / multi agent / agent orchestration / agent routing</code><br>
+      <code>workspace isolation / sandbox / container / isolated environment / working tree</code><br>
+      <code>context window / context length / prompt compression / summarization / truncation</code><br>
+      <code>code review / pull request / merge request / static analysis / test generation</code><br>
+      <code>binary analysis / executable / dynamic analysis / behavior monitoring / memory forensics</code>
+    </li>
+    <li>
+      <b>第 2 步：叠加分类号，缩小噪声</b>
+      <code>G06F 8/30–8/78</code>（软件工程）、<code>G06F 9/455</code>（虚拟化）、<code>G06F 11/36</code>（测试调试）、<code>G06F 21/53</code>（沙箱）、<code>G06F 21/56</code>（恶意软件）、<code>G06N 3/04·3/08·5/00·20/00</code>（AI）、<code>G06Q 10/06</code>（工作流）、<code>H04L 63/14</code>（网络安全）。<br>
+      <span class="small">经验：先用关键词召回，再用 CPC 过滤；不要一上来只靠分类号，AI 交叉分类很分散。</span>
+    </li>
+    <li>
+      <b>第 3 步：在正确的数据库里检索</b>
+      美国：USPTO Patent Public Search / Official Gazette（能直接读权利要求）；欧洲：Espacenet + EPO Publication Server；PCT：WIPO PATENTSCOPE；中国：CNIPA 专利公布公告系统（epub.cnipa.gov.cn）；补充：Google Patents、Justia、Lens.org；商业化尽调再用 incoPat / 智慧芽 / Derwent。<br>
+      <span class="small">核对公开号时，优先回到官方公报，不要只信二次解读。</span>
+    </li>
+    <li>
+      <b>第 4 步：逐要素做 claim chart</b>
+      对每件候选专利，把独立权利要求 1 拆成要素表（E1、E2…），逐项写“我司是否具备 / 证据在哪”。<b>全要素规则</b>：只要缺一个要素，通常不构成字面侵权；此时再评估等同侵权，但要考虑审查历史禁反言。<br>
+      <span class="small">不要用摘要做侵权判断——摘要不是权利要求，保护范围以权利要求为准。</span>
+    </li>
+    <li>
+      <b>第 5 步：判断“能不能用”而不只是“像不像”</b>
+      逐件确认：优先权日/申请日是否早于我司公开；法律状态是否有效；是否在目标国生效（美国专利不在中国生效）；权利人是谁、是否有转让/许可；是否已有无效/异议/PTAB 记录。
+    </li>
+    <li>
+      <b>第 6 步：设计规避（Design-around）</b>
+      优先级从高到低：<b>删除一个必要技术特征</b> → <b>改变顺序或架构</b> → <b>用不同实现达到同一效果</b> → <b>把 LLM 决策改为确定性规则</b> → <b>调整部署地域</b> → <b>专利许可/交叉许可</b> → <b>无效检索/在先技术抗辩</b>。
+    </li>
+    <li>
+      <b>第 7 步：留痕与复检</b>
+      保存检索式、数据库、日期、命中号、claim chart 版本；每季度复检一次，重点看新公开的 2025–2026 申请。把“我司技术文档 + 公开时间戳”归档，作为未来防御性公开或在先使用证据。
+    </li>
+  </ol>
+
+  <h3>检索式模板（可直接粘贴）</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>目标</th><th>Boolean 检索式示例</th></tr></thead>
+      <tbody>
+        <tr><td>多 Agent 编排</td><td><code>("multi-agent" OR "multi agent" OR "agentic") AND ("large language model" OR LLM) AND (orchestrat* OR rout* OR delegat*)</code></td></tr>
+        <tr><td>工作区/沙箱隔离</td><td><code>(workspace OR worktree OR sandbox OR container) AND (isolat* OR "network access" OR "disable network") AND (agent OR "code generation")</code></td></tr>
+        <tr><td>上下文管理</td><td><code>("context window" OR "context length") AND (compress* OR summar* OR truncat* OR "thought cache") AND (code OR prompt)</code></td></tr>
+        <tr><td>代码审查</td><td><code>("code review" OR "pull request" OR "merge request") AND ("large language model" OR LLM) AND (rule* OR polic* OR feedback)</code></td></tr>
+        <tr><td>提示词/规划</td><td><code>("prompt chain*" OR "chain of prompts" OR "task decomposition" OR planning) AND ("large language model" OR LLM)</code></td></tr>
+        <tr><td>二进制/行为</td><td><code>(binary OR executable OR "machine code") AND ("dynamic analysis" OR "behavior* analysis" OR "memory analysis")</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 05 结论 ============ -->
+<section id="s5">
+  <h2><span class="no">05 / RECOMMENDATIONS</span>结论与行动建议</h2>
+
+  <div class="two">
+    <div class="box">
+      <h4>最该做的三件事</h4>
+      <ol>
+        <li><b>把“本地 worktree + 独立会话 + 逐行 RPC”写成正式技术特征</b>，与云端容器沙箱、MCP 代理、共享上下文做出清晰区分，形成内部 FTO 记录。</li>
+        <li><b>对 REA 单独做一次深度 FTO</b>：重点比对 US 12,639,438 B2、US 11,108,809 B2、US 12,265,615 B2 的独立权利要求，确认是否触及“内存取证/恶意判定”。</li>
+        <li><b>建立季度专利监视</b>：关键词 + CPC 组合，重点盯 OpenAI、Microsoft、Citibank、Palantir、SonicWall、FireEye 以及中国代码审查/多 Agent 申请人。</li>
+      </ol>
+    </div>
+    <div class="box">
+      <h4>最不该做的三件事</h4>
+      <ol>
+        <li><b>不要把“开源/MIT”当成专利安全。</b>MIT 是版权许可，不含专利授权；不复制代码也无法主张默示许可。</li>
+        <li><b>不要只检索“项目名”。</b>三个项目都没有同名专利，风险在通用机制；按项目名检索会得到虚假的安全感。</li>
+        <li><b>不要把摘要当权利要求。</b>很多“看起来像”的专利，独立权利要求其实写得很窄；反之亦然。必须回到 claim 1。</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>一句话总结：</b>三个项目本身不构成专利障碍；真正的风险是“把它们的机制产品化时，是否叠加了云端沙箱、断网执行、共享上下文、LLM 自主编排、内存取证”这些<strong>已被具体权利要求覆盖的增强功能</strong>。把增强功能做成可替换模块，并保留“本地、隔离、不共享、确定性流程、只出证据”的默认形态，是成本最低的 FTO 策略。
+  </div>
+</section>
+
+<!-- ============ 06 附录 ============ -->
+<section id="s6">
+  <h2><span class="no">APPENDIX</span>附录：完整清单与可核对来源</h2>
+  <p class="small">下列链接为本次实际读取/核对的页面。公开号可在对应官方或数据库页面直接检索复核。标注“待核”的条目，建议在正式 FTO 中补做原文核对。</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>#</th><th>公开号</th><th>名称（简）</th><th>权利人 / 申请人</th><th>等级</th><th>核对入口</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td class="num">US 12,536,406 B2</td><td>LLM gateway router 多 Agent 编排</td><td>Citibank</td><td><span class="b b-a">A</span></td><td><a href="https://patentsgazette.uspto.gov/week04/OG/html/1542-4/US12536406-20260127.html">USPTO Gazette</a></td></tr>
+        <tr><td>2</td><td class="num">US 12,657,609 B1</td><td>Guided multi-agent orchestration</td><td>Hostinger</td><td><span class="b b-a">A</span></td><td><a href="https://patentsgazette.uspto.gov/week24/OG/html/1547-3/US12657609-20260616.html">USPTO Gazette</a></td></tr>
+        <tr><td>3</td><td class="num">US 12,620,026 B1</td><td>Intent-driven multi-agent framework</td><td>PollyEx</td><td><span class="b b-a">A</span></td><td><a href="https://patentsgazette.uspto.gov/week18/OG/html/1546-1/US12620026-20260505.html">USPTO Gazette</a></td></tr>
+        <tr><td>4</td><td class="num">US 12,602,308 B1</td><td>LLM-assisted hierarchical code review</td><td>U.S. Bancorp</td><td><span class="b b-a">A</span></td><td><a href="https://patentsgazette.uspto.gov/week15/OG/html/1545-2/US12602308-20260414.html">USPTO Gazette</a></td></tr>
+        <tr><td>5</td><td class="num">US 12,562,968 B2</td><td>MCP server nano sandbox</td><td>Airia</td><td><span class="b b-a">A</span></td><td><a href="https://patentsgazette.uspto.gov/week08/OG/html/1543-4/US12562968-20260224.html">USPTO Gazette</a></td></tr>
+        <tr><td>6</td><td class="num">US 12,670,045 B1</td><td>Code implemented tool calls</td><td>Mistral AI</td><td><span class="b b-b">B</span></td><td><a href="https://eureka.patsnap.com/patent/US12670045B1">Eureka</a></td></tr>
+        <tr><td>7</td><td class="num">US 2026/0367886 A1</td><td>Isolation of automated software development</td><td>OpenAI OpCo</td><td><span class="b b-b">B</span></td><td><a href="https://patentlyze.com/patent/openai-ai-coder-sealed-off-internet/">解读 + 著录项</a></td></tr>
+        <tr><td>8</td><td class="num">US 12,430,124 B2</td><td>Reducing context length in codebase</td><td>JPMorgan Chase</td><td><span class="b b-b">B</span></td><td><a href="https://eureka.patsnap.com/patent/US12430124B2">Eureka</a></td></tr>
+        <tr><td>9</td><td class="num">US 12,387,050 B2</td><td>Multi-stage LLM with unlimited context</td><td>AtomBeam</td><td><span class="b b-b">B</span></td><td><a href="https://patents.justia.com/patent/12387050">Justia</a></td></tr>
+        <tr><td>10</td><td class="num">US 2026/0154317 A1</td><td>Prompt context control / auto scoping</td><td>Microsoft</td><td><span class="b b-b">B</span></td><td><a href="https://patentlyze.com/patent/microsoft-ai-prompt-context-control-explained/">解读 + 著录项</a></td></tr>
+        <tr><td>11</td><td class="num">US 12,645,723 B1</td><td>Automated prompt optimization</td><td>Microsoft</td><td><span class="b b-b">B</span></td><td><a href="https://eureka.patsnap.com/patent/US12645723B1">Eureka</a></td></tr>
+        <tr><td>12</td><td class="num">US 12,608,552 B2</td><td>Prompt chaining system</td><td>Toyota Research Institute</td><td><span class="b b-b">B</span></td><td><a href="https://patents.justia.com/patent/12608552">Justia</a></td></tr>
+        <tr><td>13</td><td class="num">EP 4 530 883 A2</td><td>State machine backed LLM agents</td><td>Palantir</td><td><span class="b b-b">B</span></td><td><a href="https://data.epo.org/publication-server/rest/v1.2/publication-dates/2025-04-02/patents/EP4530883NWA2/document.pdf">EPO PDF</a></td></tr>
+        <tr><td>14</td><td class="num">EP 4 679 257 A1</td><td>Context provisioning for code generation</td><td>SAP SE</td><td><span class="b b-b">B</span></td><td><a href="https://data.epo.org/publication-server/rest/v1.2/publication-dates/2026-01-14/patents/EP4679257NWA1/document.pdf">EPO PDF</a></td></tr>
+        <tr><td>15</td><td class="num">CN 120493700 A</td><td>基于 LLM 的多智能体控制系统</td><td>中科院计算所</td><td><span class="b b-b">B</span></td><td><a href="http://epub.cnipa.gov.cn/patent/CN120493700A">CNIPA</a></td></tr>
+        <tr><td>16</td><td class="num">CN 121560720 A</td><td>LLM + 静态检查的代码规范审查</td><td>成都索贝数码</td><td><span class="b b-b">B</span></td><td><a href="https://mnews.tianyancha.com/ll_o6nob6y97m.html">公开信息</a></td></tr>
+        <tr><td>17</td><td class="num">CN 122111815 A</td><td>多智能体协同推理代码审查</td><td>苏州企业（待核全称）</td><td><span class="b b-b">B</span></td><td><a href="https://eureka.patsnap.com/patent/CN122111815A">Eureka</a></td></tr>
+        <tr><td>18</td><td class="num">CN 119473306 A</td><td>LLM 辅助代码审查</td><td>待核</td><td><span class="b b-c">C</span></td><td><a href="https://www.aitntnews.com/aiPatentDetail.html?application_code=CN202411704830">公开信息</a></td></tr>
+        <tr><td>19</td><td class="num">CN 123011372 A</td><td>多 Agent 协同编排</td><td>中金财富证券</td><td><span class="b b-c">C</span></td><td><a href="https://finance.sina.com.cn/stock/aigc/zl/2026-11-03/doc-inixmhha9988056.shtml.md">公开信息</a></td></tr>
+        <tr><td>20</td><td class="num">US 12,265,615 B2</td><td>Systems and methods for binary code analysis</td><td>Battelle Energy Alliance</td><td><span class="b b-b">B</span></td><td><a href="https://www.osti.gov/biblio/3016140">OSTI</a></td></tr>
+        <tr><td>21</td><td class="num">US 11,108,809 B2</td><td>Binary code malware classification (ANN)</td><td>FireEye</td><td><span class="b b-b">B</span></td><td><a href="https://patents.justia.com/patent/11108809">Justia</a></td></tr>
+        <tr><td>22</td><td class="num">US 12,639,438 B2</td><td>Just-in-time memory analysis</td><td>SonicWall</td><td><span class="b b-b">B</span></td><td><a href="https://eureka.patsnap.com/patent/US12639438B2">Eureka</a></td></tr>
+        <tr><td>23</td><td class="num">CN 122113104 A</td><td>多维代码分析 + 流量行为恶意检测</td><td>待核</td><td><span class="b b-c">C</span></td><td><a href="https://eureka.patsnap.com/patent/CN122113104A">Eureka</a></td></tr>
+        <tr><td>24</td><td class="num">US 2024/0311272 A1</td><td>Test checking of PR changes using LLM</td><td>待核</td><td><span class="b b-c">C</span></td><td><a href="https://patents.justia.com/patent/20240311272">Justia</a></td></tr>
+        <tr><td>25</td><td class="num">US 2026/0236586 A1</td><td>AI agents that review hardware code</td><td>Microsoft</td><td><span class="b b-c">C</span></td><td><a href="https://patentlyze.com/patent/microsoft-ai-agents-review-hardware-code/">解读 + 著录项</a></td></tr>
+        <tr><td>26</td><td class="num">CN 122114463 A</td><td>任务规划执行方法、装置、电子设备及存储介质</td><td>待核</td><td><span class="b b-c">C</span></td><td><a href="https://eureka.patsnap.com/patent/CN122114463A">Eureka</a></td></tr>
+        <tr><td>27</td><td class="num">CN 122309842 A</td><td>基于任务分解偏差评估的浏览 Agent 查询规划</td><td>待核</td><td><span class="b b-c">C</span></td><td><a href="https://eureka.patsnap.com/patent/CN122309842A">Eureka</a></td></tr>
+        <tr><td>28</td><td class="num">EP 3 588 346 A1</td><td>Detection of malicious files resisting analysis in isolated environment</td><td>待核</td><td><span class="b b-c">C</span></td><td><a href="https://data.epo.org/publication-server/rest/v1.0/publication-dates/20200101/patents/EP3588346NWA1/document.pdf">EPO PDF</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>再强调一次边界</h3>
+  <p class="small">本报告是基于公开信息的检索与初步分析，不构成法律意见，也不能替代针对具体产品、具体国家、具体权利要求的侵权分析。所有“风险”均为<strong>技术相似度层面的初判</strong>，不是侵权结论。正式商业决策前，请由具备资质的专利律师完成 claim chart、法律状态核查与同族分析。</p>
+</section>
+
+</main>
+</div>
+</div>
+
+<footer>
+  <div class="wrap">
+    我司 OPC · AI 软件专利检索（FTO 前置调研） · 检索基准日 2026-12-04 · 内部资料，请勿外传
+  </div>
+</footer>
+
+</body>
+</html>
